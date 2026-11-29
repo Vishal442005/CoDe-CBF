@@ -7,18 +7,18 @@ import matplotlib.gridspec as gridspec
 
 plt.rcParams.update({
     'font.family': 'sans-serif',
-    'font.size': 11.5,
-    'axes.labelsize': 12.5,
-    'axes.titlesize': 13.5,
-    'xtick.labelsize': 10.5,
-    'ytick.labelsize': 10.5,
-    'legend.fontsize': 9.2,
-    'figure.titlesize': 15.5,
+    'font.size': 12.0,
+    'axes.labelsize': 13.0,
+    'axes.titlesize': 14.0,
+    'xtick.labelsize': 11.2,
+    'ytick.labelsize': 11.2,
+    'legend.fontsize': 9.4,
+    'figure.titlesize': 16.0,
     'mathtext.fontset': 'dejavusans'
 })
 
-fig = plt.figure(figsize=(19.0, 13.2), dpi=300)
-gs = gridspec.GridSpec(3, 2, height_ratios=[0.42, 1.0, 1.0], hspace=0.34, wspace=0.22)
+fig = plt.figure(figsize=(17.4, 11.6), dpi=300)
+gs = gridspec.GridSpec(3, 2, height_ratios=[0.40, 1.0, 1.0], hspace=0.33, wspace=0.22)
 
 ax_flow = fig.add_subplot(gs[0, :])
 ax_a = fig.add_subplot(gs[1, 0])
