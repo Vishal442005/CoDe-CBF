@@ -17,7 +17,12 @@ htmlcov/
 manuscript/
 submission_package/
 final submission research 1/
+final submission research 2/
 final submission research 3/
+concgr_dtn_ws/
+coneskf_fdi_ws/
+.corrupted_submission_3_old/
+.ntfs_corrupted_old/
 ros2_ws/build/
 ros2_ws/install/
 ros2_ws/log/
