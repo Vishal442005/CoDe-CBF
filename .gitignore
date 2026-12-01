@@ -26,5 +26,11 @@ coneskf_fdi_ws/
 ros2_ws/build/
 ros2_ws/install/
 ros2_ws/log/
+PX4-Autopilot/
+Micro-XRCE-DDS-Agent/
+px4_ws/build/
+px4_ws/install/
+px4_ws/log/
+px4_ws/src/px4_msgs/
 test_*.py
 .keep
