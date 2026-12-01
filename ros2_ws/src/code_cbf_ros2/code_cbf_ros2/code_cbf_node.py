@@ -127,6 +127,12 @@ class CoDeCBFNode(Node):
 
     def control_loop_callback(self):
         neighbors_list = list(self.neighbors.values())
+        # Feed realized causal evolution to online ACI trackers before computing next step
+        if neighbors_list:
+            nbr_pos = {n['id']: n['pos'] for n in neighbors_list}
+            nbr_vel = {n['id']: n['vel'] for n in neighbors_list}
+            self.filter.record_step_evolution(self.ego_pos, self.ego_vel, nbr_pos, nbr_vel)
+
         u_safe, delta_slack, solve_ms, telem = self.filter.filter_control(
             p_i=self.ego_pos,
             v_i=self.ego_vel,

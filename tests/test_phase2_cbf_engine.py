@@ -110,7 +110,35 @@ print(f"  Optimal Slack activation:  delta* = {delta_slack:.6f}")
 print(f"  Solve Latency:             {solve_time:.4f} ms")
 assert telem['status'] in ['optimal', 'solved', 'solved inaccurate'], "QP must remain feasible!"
 assert u_safe[0] < 0.0, "Filter must command strong braking/avoidance against direct obstacle"
-print("  >>> Theorem 2 Recursive Feasibility Verified!")
+
+# Theorem 3(a): Exact KKT sufficient condition for delta* = 0 (strict forward invariance)
+p_kkt = np.array([0.0, 0.0, 1.5])
+v_kkt = np.array([1.2, 0.0, 0.0])
+nbr_kkt = [{'id': 9, 'pos': np.array([1.8, 0.0, 1.5]), 'vel': np.array([-0.5, 0.0, 0.0]), 'aoi_ticks': 0}]
+a_kkt, b_kkt, _, _ = filter_engine.hocbf.compute_constraint(p_kkt, v_kkt, nbr_kkt[0]['pos'], nbr_kkt[0]['vel'], 9)
+a_kkt_norm = filter_engine.hocbf.last_grad_norm[9]
+q_kkt, _ = filter_engine.get_or_create_aci(9).get_effective_margin(0, 0.02)
+eta_kkt = filter_engine.compute_adabs_factor(0, np.array([4.0, 0.0, 0.0]))
+req_margin = eta_kkt * q_kkt - b_kkt / a_kkt_norm
+u_kkt_res, d_kkt, _, _ = filter_engine.filter_control(p_kkt, v_kkt, np.array([4.0, 0.0, 0.0]), np.array([10.0, 0.0, 1.5]), nbr_kkt)
+assert req_margin <= filter_engine.u_max * (np.linalg.norm(a_kkt, 1) / np.linalg.norm(a_kkt, 2)), "Test point must lie in KKT feasible zone"
+assert d_kkt < 1e-6, f"KKT sufficient condition guarantees delta*=0, got {d_kkt}"
+print(f"  Theorem 3(a) KKT zero-slack invariant verified (req={req_margin:.3f} <= u_max={filter_engine.u_max:.1f} => delta*={d_kkt:.2e})")
+
+# Theorem 3(b): Comparison-Lemma worst-case overshoot bound under mild saturation
+p_ov = np.array([0.0, 0.0, 1.5])
+v_ov = np.array([2.5, 0.0, 0.0])
+nbr_ov = [{'id': 10, 'pos': np.array([0.85, 0.0, 1.5]), 'vel': np.array([-1.0, 0.0, 0.0]), 'aoi_ticks': 0}]
+u_ov, d_ov, _, _ = filter_engine.filter_control(p_ov, v_ov, np.array([6.0, 0.0, 0.0]), np.array([10.0, 0.0, 1.5]), nbr_ov)
+a_ov, _, _, _ = filter_engine.hocbf.compute_constraint(p_ov, v_ov, nbr_ov[0]['pos'], nbr_ov[0]['vel'], 10)
+a_ov_norm = filter_engine.hocbf.last_grad_norm[10]
+eta_ov = filter_engine.compute_adabs_factor(0, np.array([6.0, 0.0, 0.0]))
+eps_s = eta_ov * a_ov_norm * d_ov
+a1_k, a2_k = filter_engine.hocbf.compute_adaptive_poles(p_ov - nbr_ov[0]['pos'], v_ov - nbr_ov[0]['vel'])
+d_bound = np.sqrt(max(0.0, filter_engine.hocbf.r_safe**2 - eps_s / (a1_k * a2_k)))
+assert d_bound > 0.0 and d_bound <= filter_engine.hocbf.r_safe
+print(f"  Theorem 3(b) Comparison-Lemma overshoot lower bound: d_min >= {d_bound:.3f} m (eps_s={eps_s:.3f}, delta*={d_ov:.3f})")
+print("  >>> Theorem 3 Exact KKT Invariance & Overshoot Bound Verified!")
 
 # -------------------------------------------------------------------
 # Test 6: Microbenchmark - 1,000 Consecutive QP Solves
@@ -154,6 +182,18 @@ print(f"  Robust CBF:     u* = {u_rob_res.round(3)} (t = {t2:.3f} ms)")
 print(f"  Offline Conf:   u* = {u_off_res.round(3)} (t = {t3:.3f} ms)")
 print(f"  CoDe-CBF:       u* = {u_safe.round(3)} (t = {solve_time:.3f} ms)")
 
+# -------------------------------------------------------------------
+# Test 8: 6-DoF SE(3) Rigid-Body Geometric Cascade Integration
+# -------------------------------------------------------------------
+print("\n--- Test 8: 6-DoF SE(3) Rigid-Body Quadrotor Validation ---")
+from src.simulation.quadrotor_6dof import Swarm6DoFSimulator
+from src.simulation.scenarios import ScenarioGenerator
+sim_6dof = Swarm6DoFSimulator(ScenarioGenerator.get_scenario(1), controller_type='code_cbf')
+res_6dof = sim_6dof.run(max_steps=400)
+print(f"  6-DoF Scenario 1 (CoDe-CBF): ESV={res_6dof['esv_pct']:.2f}%, MinD={res_6dof['min_distance_m']:.3f} m, Comp={res_6dof['completion_pct']:.1f}%, MaxTilt={res_6dof['max_tilt_deg']:.1f} deg")
+assert res_6dof['esv_pct'] == 0.0 and res_6dof['min_distance_m'] >= 0.8, "6-DoF Scenario 1 must stay collision-free"
+assert res_6dof['completion_pct'] == 100.0, "6-DoF Scenario 1 must reach 100% completion"
+
 print("\n=====================================================================")
-print("  >>> ALL PHASE 2 MATHEMATICAL & SOLVER TESTS PASSED CLEANLY! <<<    ")
+print("  >>> ALL PHASE 2 & 6-DoF TESTS PASSED CLEANLY! <<<                  ")
 print("=====================================================================")

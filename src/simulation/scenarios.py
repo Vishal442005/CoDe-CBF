@@ -43,12 +43,12 @@ class ScenarioGenerator:
             ]
             
         elif scenario_id == 4:
-            # Scenario 4: Narrow canyon corridor (Y constrained to [-1.0, 1.0])
+            # Scenario 4: Narrow canyon corridor (Y constrained to [-1.0, 1.0], collision-free initial state)
             return [
-                {'id': 1, 'start': [-4.0, -0.4, 1.5], 'goal': [4.0, -0.4, 1.5]},
-                {'id': 2, 'start': [-4.0,  0.4, 1.5], 'goal': [4.0,  0.4, 1.5]},
-                {'id': 3, 'start': [ 4.0, -0.3, 1.5], 'goal': [-4.0, -0.3, 1.5]},
-                {'id': 4, 'start': [ 4.0,  0.3, 1.5], 'goal': [-4.0,  0.3, 1.5]}
+                {'id': 1, 'start': [-4.0, -0.50, 1.5], 'goal': [4.0, -0.50, 1.5]},
+                {'id': 2, 'start': [-4.0,  0.50, 1.5], 'goal': [4.0,  0.50, 1.5]},
+                {'id': 3, 'start': [ 4.0, -0.45, 1.5], 'goal': [-4.0, -0.45, 1.5]},
+                {'id': 4, 'start': [ 4.0,  0.45, 1.5], 'goal': [-4.0,  0.45, 1.5]}
             ]
             
         elif scenario_id == 5:
