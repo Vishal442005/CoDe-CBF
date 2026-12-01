@@ -17,8 +17,8 @@ plt.rcParams.update({
     'mathtext.fontset': 'dejavusans'
 })
 
-fig = plt.figure(figsize=(17.4, 11.6), dpi=300)
-gs = gridspec.GridSpec(3, 2, height_ratios=[0.40, 1.0, 1.0], hspace=0.33, wspace=0.22)
+fig = plt.figure(figsize=(17.4, 12.6), dpi=300)
+gs = gridspec.GridSpec(3, 2, height_ratios=[0.62, 1.0, 1.0], hspace=0.30, wspace=0.22)
 
 ax_flow = fig.add_subplot(gs[0, :])
 ax_a = fig.add_subplot(gs[1, 0])
@@ -30,65 +30,72 @@ ax_d = fig.add_subplot(gs[2, 1])
 # TOP ARCHITECTURE & CLOSED-LOOP FLOWCHART STRIP
 # =============================================================================
 ax_flow.set_xlim(0, 100)
-ax_flow.set_ylim(0, 26)
+ax_flow.set_ylim(0, 34)
 ax_flow.axis('off')
 ax_flow.set_title("CoDe-CBF End-to-End Closed-Loop Safety Architecture & Signal Flowchart",
-                  fontsize=15.0, fontweight='bold', pad=6, color='#1a252f')
+                  fontsize=15.0, fontweight='bold', pad=8, color='#1a252f')
 
 blocks = [
-    (1.5,  7.2, 18.8, 14.5, '#eafaf1', '#1e8449', '#145a32',
+    (1.2,  11.8, 19.2, 18.2, '#eafaf1', '#1e8449', '#145a32',
      "(a) STAGE 1: PHYSICAL PLANT",
-     "• NREL 3D Sonic Wind $\\mathbf{w}_i(t)$\n• Rotor Wake Tensor $\\mathbf{E}_j(\\mathbf{v}_j)$\n• Ego State $(\\mathbf{p}_i, \\mathbf{v}_i)$"),
-    (27.5, 7.2, 18.8, 14.5, '#fef9e7', '#d68910', '#7e5109',
+     "• NREL 3D Sonic Wind $\\mathbf{w}_i(t)$\n• Rotor Wake Tensor $\\mathbf{E}_j(\\mathbf{v}_j)$\n• 6-DoF / Ego State $(\\mathbf{p}_i, \\mathbf{v}_i)$"),
+    (27.2, 11.8, 19.2, 18.2, '#fef9e7', '#d68910', '#7e5109',
      "(b) STAGE 2: CYBER ROS 2 DDS",
-     "• Variable AoI Delay $\\tau_{ij}\\Delta t$\n• Constant-Vel Extrap. $\\hat{\\mathbf{p}}_j(t)$\n• Residual Score $s_t(\\tau_{ij}, r_t)$"),
-    (53.5, 7.2, 18.8, 14.5, '#ebf5fb', '#2471a3', '#154360',
+     "• Variable AoI Delay $\\tau_{ij}\\Delta t$\n• State Extrap. $(\\hat{\\mathbf{p}}_j, \\hat{\\mathbf{v}}_j)$\n• Accel. Residual $r_t$ ($\\mathrm{m/s^2}$)"),
+    (53.2, 11.8, 19.2, 18.2, '#ebf5fb', '#2471a3', '#154360',
      "(c) STAGE 3: ACI SAFETY ENGINE",
-     "• Online Quantile $\\alpha_{t+1}$ Update\n• Dual Margin $\\hat{q}_t = q_{\\mathrm{phys}} + q_{\\mathrm{net}}$\n• A-DABS $\\eta_{ij}$ & V-CAPS $\\alpha(v_{\\mathrm{rel}})$"),
-    (79.5, 7.2, 19.0, 14.5, '#fdedec', '#c0392b', '#78281f',
+     "• Online ACI $\\alpha_{t+1}$ Update\n• Dual Margin $\\hat{q}_t = q_{\\mathrm{phys}} + q_{\\mathrm{net}}$\n• A-DABS $\\eta_{ij}$ & V-CAPS $\\alpha(v_{\\mathrm{rel}})$"),
+    (79.2, 11.8, 19.6, 18.2, '#fdedec', '#c0392b', '#78281f',
      "(d) STAGE 4: OSQP FILTER (50 Hz)",
-     "• 4-Var Convex QP (< 0.65 ms)\n• Tangential Deadlock $\\mathbf{u}_{\\mathrm{rot},i}$\n• Penalized Slack $\\rho_{\\mathrm{slack}}\\delta_i^2$")
+     "• Cached $L_1$+$L_2$ QP ($0.19$ ms)\n• Tangential Deadlock $\\mathbf{u}_{\\mathrm{rot},i}$\n• Exact KKT Invariance ($\\delta_i^*=0$)")
 ]
 
 for x0, y0, w, h, fc, ec, tc, title, body in blocks:
     box = FancyBboxPatch((x0, y0), w, h, boxstyle="round,pad=0.0,rounding_size=1.0",
                          facecolor=fc, edgecolor=ec, lw=2.2, zorder=3)
     ax_flow.add_patch(box)
-    # Header bar cleanly inside top of box
-    hdr_h = 4.2
+    hdr_h = 4.6
     hdr = FancyBboxPatch((x0, y0 + h - hdr_h), w, hdr_h, boxstyle="round,pad=0.0,rounding_size=0.8",
                          facecolor=ec, edgecolor=ec, lw=1.0, zorder=4)
     ax_flow.add_patch(hdr)
     ax_flow.text(x0 + w/2, y0 + h - hdr_h/2, title, ha='center', va='center',
-                 color='white', fontsize=10.2, fontweight='bold', zorder=5)
-    ax_flow.text(x0 + 0.8, y0 + (h - hdr_h)/2, body, ha='left', va='center',
-                 color=tc, fontsize=9.6, linespacing=1.45, zorder=5)
+                 color='white', fontsize=10.0, fontweight='bold', zorder=5)
+    ax_flow.text(x0 + 0.9, y0 + (h - hdr_h)/2, body, ha='left', va='center',
+                 color=tc, fontsize=9.4, linespacing=1.65, zorder=5)
 
-# Forward pipeline arrows between blocks (clean 7.2-unit gaps)
+# Forward pipeline arrows between blocks
 arrow_specs = [
-    (20.6, 13.5, 27.2, 13.5, r"$\mathbf{p}_i,\mathbf{v}_i$" "\n" r"$\mathbf{w}_i(t)$"),
-    (46.6, 13.5, 53.2, 13.5, r"$\hat{\mathbf{p}}_j(t)$" "\n" r"$\tau_{ij}, s_t$"),
-    (72.6, 13.5, 79.2, 13.5, r"$\hat{q}_t,\eta_{ij}$" "\n" r"$\alpha(v_{\mathrm{rel}})$"),
+    (20.6, 19.8, 27.0, 19.8, r"$\mathbf{p}_i,\mathbf{v}_i$" "\n" r"$\mathbf{w}_i(t)$"),
+    (46.6, 19.8, 53.0, 19.8, r"$\hat{\mathbf{p}}_j,\hat{\mathbf{v}}_j$" "\n" r"$\tau_{ij}, r_t$"),
+    (72.6, 19.8, 79.0, 19.8, r"$\hat{q}_t,\eta_{ij}$" "\n" r"$\alpha(v_{\mathrm{rel}})$"),
 ]
 for x1, y1, x2, y2, lbl in arrow_specs:
     ax_flow.annotate('', xy=(x2, y2), xytext=(x1, y1),
                      arrowprops=dict(arrowstyle="-|>,head_width=0.45,head_length=0.6",
                                      color='#2c3e50', lw=2.6), zorder=6)
-    ax_flow.text((x1 + x2)/2, y1 + 1.5, lbl, ha='center', va='bottom',
-                 fontsize=9.3, fontweight='bold', color='#1a252f',
-                 bbox=dict(boxstyle="round,pad=0.18", fc='white', ec='#bdc3c7', lw=0.9))
+    ax_flow.text((x1 + x2)/2, y1 + 1.4, lbl, ha='center', va='bottom',
+                 fontsize=9.0, fontweight='bold', color='#1a252f',
+                 bbox=dict(boxstyle="round,pad=0.20", fc='white', ec='#bdc3c7', lw=0.9), zorder=7)
 
-# Closed-loop feedback path from Stage 4 back to Stage 1
-fb_x = [89.0, 89.0, 10.9, 10.9]
-fb_y = [7.1, 2.2, 2.2, 7.0]
-ax_flow.plot(fb_x[:3], fb_y[:3], color='#196f3d', lw=2.6, ls='-', zorder=5)
-ax_flow.annotate('', xy=(10.9, 7.1), xytext=(10.9, 2.2),
+# Secondary Blue Online ACI Residual Feedback Tap: Plant/DDS Realized State -> Stage 3
+ax_flow.plot([14.5, 14.5, 62.8], [11.7, 8.2, 8.2], color='#2471a3', lw=2.0, ls='--', zorder=4)
+ax_flow.annotate('', xy=(62.8, 11.7), xytext=(62.8, 8.2),
+                 arrowprops=dict(arrowstyle="-|>,head_width=0.4,head_length=0.55",
+                                 color='#2471a3', lw=2.0, ls='--'), zorder=5)
+ax_flow.text(38.6, 8.2,
+             r"Online Calibration Tap: Realized Evolution $\psi_{1,\mathrm{real}}(t+\Delta t) \to$ ACI Update",
+             ha='center', va='center', fontsize=9.0, fontweight='bold', color='#154360',
+             bbox=dict(boxstyle="round,pad=0.24", fc='#ebf5fb', ec='#2471a3', lw=1.2), zorder=6)
+
+# Primary Green Closed-Loop Actuation Path: Stage 4 -> 50 Hz Safe Accel -> 250 Hz SO(3) / PX4 -> Stage 1 Plant
+ax_flow.plot([89.0, 89.0, 9.5], [11.7, 3.0, 3.0], color='#196f3d', lw=2.8, ls='-', zorder=5)
+ax_flow.annotate('', xy=(9.5, 11.7), xytext=(9.5, 3.0),
                  arrowprops=dict(arrowstyle="-|>,head_width=0.5,head_length=0.7",
-                                 color='#196f3d', lw=2.6), zorder=6)
-ax_flow.text(50.0, 2.2,
-             r"Closed-Loop Safe Actuation: Optimal Filtered Acceleration $\mathbf{u}_i^*(t)$ @ 50 Hz ($\Delta t = 20$ ms)",
-             ha='center', va='center', fontsize=10.5, fontweight='bold', color='#145a32',
-             bbox=dict(boxstyle="round,pad=0.3", fc='#eafaf1', ec='#1e8449', lw=1.5), zorder=7)
+                                 color='#196f3d', lw=2.8), zorder=6)
+ax_flow.text(49.5, 3.0,
+             r"Closed-Loop Safe Actuation: Filtered $\mathbf{u}_i^*(t)$ @ 50 Hz ($\Delta t=20$ ms) $\rightarrow$ 250 Hz $\mathrm{SO}(3)$ Attitude & 4-Rotor Mixer $\rightarrow$ Plant",
+             ha='center', va='center', fontsize=9.8, fontweight='bold', color='#145a32',
+             bbox=dict(boxstyle="round,pad=0.32", fc='#eafaf1', ec='#1e8449', lw=1.6), zorder=7)
 
 # High-end Quadrotor Drawing Function
 def draw_detailed_quadrotor(ax, x, y, tilt_deg=0.0, scale=1.0, body_color='#2c3e50', arm_color='#34495e', rotor_color='#e74c3c'):
