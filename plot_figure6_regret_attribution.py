@@ -67,12 +67,12 @@ ax_a.plot(time_vec, theoretical_bound, color='#c0392b', ls='--', lw=1.9)
 ax_a.plot(time_vec, -theoretical_bound, color='#c0392b', ls='--', lw=1.9)
 ax_a.axhline(0.0, color='gray', lw=1.2, ls=':')
 
-ax_a.text(0.96, 0.12,
+ax_a.text(0.61, 0.11,
           "Provable Sub-Linear Convergence\n"
-          r"$\lim_{t \to \infty} \frac{1}{t}\mathcal{R}_t = 0$",
-          transform=ax_a.transAxes, va='bottom', ha='right',
-          fontsize=9.4, fontweight='bold', color='#145a32',
-          bbox=dict(boxstyle="round,pad=0.25", fc="#eafaf1", ec="#27ae60", lw=1.2, alpha=0.96))
+          r"$\lim_{t \to \infty}\,(1/t)\,\mathcal{R}_t = 0$",
+          transform=ax_a.transAxes, va='bottom', ha='center', linespacing=1.45,
+          fontsize=9.3, fontweight='bold', color='#145a32',
+          bbox=dict(boxstyle="round,pad=0.36", fc="#eafaf1", ec="#27ae60", lw=1.2, alpha=0.96))
 
 ax_a.set_xlabel("Elapsed Flight Time (s)")
 ax_a.set_ylabel(r"Avg. Regret $\frac{1}{t}\sum (e_k - \alpha)$")
