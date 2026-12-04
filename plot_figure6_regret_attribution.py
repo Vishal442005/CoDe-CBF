@@ -153,8 +153,8 @@ ax_c.legend(loc='lower right', framealpha=0.95, fontsize=8.4)
 
 fig.subplots_adjust(top=0.90, bottom=0.14, left=0.06, right=0.985, wspace=0.26)
 for out_path in [
-    "/home/jarvis/Drones_CoDe_CBF/figures/figure6_conformal_regret_and_attribution.png",
-    "/home/jarvis/Drones_CoDe_CBF/manuscript/figures/figure6_conformal_regret_and_attribution.png",
+    "/home/jarvis/Drones_CoDe_CBF/figures/figure6_conformal_regret_and_attribution.pdf",
+    "/home/jarvis/Drones_CoDe_CBF/manuscript/figures/figure6_conformal_regret_and_attribution.pdf",
 ]:
     plt.savefig(out_path, dpi=300)
 plt.close(fig)

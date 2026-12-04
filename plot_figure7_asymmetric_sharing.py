@@ -159,8 +159,8 @@ ax_d.legend(loc='lower right', framealpha=0.95, fontsize=8.2, ncol=2, columnspac
 
 fig.subplots_adjust(top=0.92, bottom=0.10, left=0.08, right=0.98, hspace=0.40, wspace=0.28)
 for out_path in [
-    "/home/jarvis/Drones_CoDe_CBF/figures/figure7_asymmetric_sharing_and_pole_scaling.png",
-    "/home/jarvis/Drones_CoDe_CBF/manuscript/figures/figure7_asymmetric_sharing_and_pole_scaling.png",
+    "/home/jarvis/Drones_CoDe_CBF/figures/figure7_asymmetric_sharing_and_pole_scaling.pdf",
+    "/home/jarvis/Drones_CoDe_CBF/manuscript/figures/figure7_asymmetric_sharing_and_pole_scaling.pdf",
 ]:
     plt.savefig(out_path, dpi=300)
 plt.close(fig)

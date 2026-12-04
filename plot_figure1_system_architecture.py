@@ -340,8 +340,8 @@ ax_d.legend(loc='upper right', framealpha=0.96, fontsize=9.2)
 
 fig.subplots_adjust(top=0.95, bottom=0.06, left=0.05, right=0.98, hspace=0.34, wspace=0.22)
 for out_path in [
-    "/home/jarvis/Drones_CoDe_CBF/figures/figure1_system_architecture_and_pipeline.png",
-    "/home/jarvis/Drones_CoDe_CBF/manuscript/figures/figure1_system_architecture_and_pipeline.png",
+    "/home/jarvis/Drones_CoDe_CBF/figures/figure1_system_architecture_and_pipeline.pdf",
+    "/home/jarvis/Drones_CoDe_CBF/manuscript/figures/figure1_system_architecture_and_pipeline.pdf",
 ]:
     plt.savefig(out_path, dpi=300)
 plt.close()

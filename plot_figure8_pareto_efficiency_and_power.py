@@ -152,8 +152,8 @@ ax_d.text(0.28, 0.73, "250 Hz SO(3) + Mixer\nMax Tilt <= 55.7 deg\n100% Nominal 
 
 fig.subplots_adjust(top=0.92, bottom=0.11, left=0.07, right=0.985, hspace=0.44, wspace=0.26)
 for out_path in [
-    "/home/jarvis/Drones_CoDe_CBF/figures/figure8_pareto_efficiency_and_power.png",
-    "/home/jarvis/Drones_CoDe_CBF/manuscript/figures/figure8_pareto_efficiency_and_power.png",
+    "/home/jarvis/Drones_CoDe_CBF/figures/figure8_pareto_efficiency_and_power.pdf",
+    "/home/jarvis/Drones_CoDe_CBF/manuscript/figures/figure8_pareto_efficiency_and_power.pdf",
 ]:
     plt.savefig(out_path, dpi=300)
 plt.close(fig)

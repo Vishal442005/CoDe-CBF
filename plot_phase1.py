@@ -213,8 +213,8 @@ ax_d.legend(loc="upper right", framealpha=0.95, fontsize=9.0)
 
 fig.subplots_adjust(top=0.93, bottom=0.09, left=0.08, right=0.97, hspace=0.38, wspace=0.28)
 for out_path in [
-    "/home/jarvis/Drones_CoDe_CBF/figures/phase1_real_wind_and_downwash_profiles.png",
-    "/home/jarvis/Drones_CoDe_CBF/manuscript/figures/phase1_real_wind_and_downwash_profiles.png",
+    "/home/jarvis/Drones_CoDe_CBF/figures/phase1_real_wind_and_downwash_profiles.pdf",
+    "/home/jarvis/Drones_CoDe_CBF/manuscript/figures/phase1_real_wind_and_downwash_profiles.pdf",
 ]:
     plt.savefig(out_path, dpi=300)
 plt.close()

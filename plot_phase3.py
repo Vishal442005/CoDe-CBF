@@ -164,8 +164,8 @@ ax_t2.legend(loc="upper right", framealpha=0.95, fontsize=8.3)
 
 fig_traj.subplots_adjust(top=0.90, bottom=0.13, left=0.07, right=0.98, wspace=0.24)
 for fig4_path in [
-    "/home/jarvis/Drones_CoDe_CBF/figures/figure4_multi_uav_trajectory_profiles.png",
-    "/home/jarvis/Drones_CoDe_CBF/manuscript/figures/figure4_multi_uav_trajectory_profiles.png",
+    "/home/jarvis/Drones_CoDe_CBF/figures/figure4_multi_uav_trajectory_profiles.pdf",
+    "/home/jarvis/Drones_CoDe_CBF/manuscript/figures/figure4_multi_uav_trajectory_profiles.pdf",
 ]:
     plt.savefig(fig4_path, dpi=300)
 plt.close(fig_traj)
@@ -271,8 +271,8 @@ for bar, std in zip(bars4, solve_stds):
 
 fig_bm.subplots_adjust(top=0.93, bottom=0.10, left=0.08, right=0.98, hspace=0.44, wspace=0.28)
 for fig3_path in [
-    "/home/jarvis/Drones_CoDe_CBF/figures/figure3_tier_a_1000_seed_benchmark_comparison.png",
-    "/home/jarvis/Drones_CoDe_CBF/manuscript/figures/figure3_tier_a_1000_seed_benchmark_comparison.png",
+    "/home/jarvis/Drones_CoDe_CBF/figures/figure3_tier_a_1000_seed_benchmark_comparison.pdf",
+    "/home/jarvis/Drones_CoDe_CBF/manuscript/figures/figure3_tier_a_1000_seed_benchmark_comparison.pdf",
 ]:
     plt.savefig(fig3_path, dpi=300)
 plt.close(fig_bm)

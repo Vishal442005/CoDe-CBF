@@ -15,10 +15,10 @@ import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
 from matplotlib.patches import FancyBboxPatch
 
-REPO = "/media/jarvis/01DB55B559EC9500/Drones"
+REPO = "/home/jarvis/Drones_CoDe_CBF"
 CSV_CODE = os.path.join(REPO, "data/px4_sitl_code_cbf.csv")
 CSV_OFF = os.path.join(REPO, "data/px4_sitl_offline.csv")
-OUT_FIG = os.path.join(REPO, "figures/px4_sitl_validation.png")
+OUT_FIG = os.path.join(REPO, "figures/px4_sitl_validation.pdf")
 OUT_VID = os.path.join(REPO, "submission_package/05_MULTIMEDIA_AND_DATA_STATEMENT/CoDe_CBF_PX4_SITL_Video.mp4")
 
 plt.rcParams.update({

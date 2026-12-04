@@ -117,7 +117,7 @@ axs[1, 1].grid(True, linestyle=':', alpha=0.5)
 axs[1, 1].legend(loc="upper right", framealpha=0.94, fontsize=12.0)
 
 fig.subplots_adjust(top=0.94, bottom=0.09, left=0.07, right=0.96, hspace=0.36, wspace=0.28)
-fig2_path = "/home/jarvis/Drones_CoDe_CBF/figures/phase2_cbf_verification_and_solver_performance.png"
+fig2_path = "/home/jarvis/Drones_CoDe_CBF/figures/phase2_cbf_verification_and_solver_performance.pdf"
 plt.savefig(fig2_path, dpi=300)
 plt.close()
 print(f"Generated Phase 2 verification figure: {fig2_path}")
