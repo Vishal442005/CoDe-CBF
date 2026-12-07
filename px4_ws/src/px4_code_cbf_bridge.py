@@ -7,6 +7,7 @@ to CoDe-CBF or Offline Split-Conformal safety filter under AoI jamming.
 
 import argparse
 import csv
+import json
 import math
 import os
 import sys
@@ -49,23 +50,44 @@ class MultiUAVPX4Bridge(Node):
         self,
         num_drones=2,
         controller_type="code_cbf",
+        scenario="S2_jamming",
+        seed=0,
         log_path="/tmp/px4_sitl_log.csv",
-        jam_start=0.5,
-        jam_end=5.5,
-        jam_aoi_ms=260.0,
-        nominal_aoi_ms=20.0,
-        mission_duration=14.0,
+        summary_json="/tmp/px4_sitl_summary.json",
+        mission_duration=12.0,
     ):
         super().__init__("px4_code_cbf_bridge")
         self.num_drones = num_drones
         self.controller_type = controller_type
+        self.scenario = scenario
+        self.seed = seed
+        self.rng = np.random.RandomState(seed)
         self.log_path = log_path
-        self.jam_start = jam_start
-        self.jam_end = jam_end
-        self.jam_aoi_ms = jam_aoi_ms
-        self.nominal_aoi_ms = nominal_aoi_ms
+        self.summary_json = summary_json
         self.mission_duration = mission_duration
         self.dt = 0.02  # 50 Hz
+
+        if scenario == "S1_nominal":
+            self.v_lim = 1.85
+            self.kp, self.kd = 1.15, 1.75
+            self.jam_start, self.jam_end = 99.0, 99.0
+            self.jam_aoi_ms, self.nominal_aoi_ms = 20.0, 20.0
+            self.thrust_scale = 1.0
+            self.gust_amp = 0.0
+        elif scenario == "S2_jamming":
+            self.v_lim = 2.05
+            self.kp, self.kd = 1.25, 1.65
+            self.jam_start, self.jam_end = 0.3, 5.2
+            self.jam_aoi_ms, self.nominal_aoi_ms = 260.0, 20.0
+            self.thrust_scale = 1.0
+            self.gust_amp = 0.0
+        else:  # S3_compound: 260 ms jamming + wind gust + 20% thrust deficit
+            self.v_lim = 2.00
+            self.kp, self.kd = 1.22, 1.65
+            self.jam_start, self.jam_end = 0.3, 5.2
+            self.jam_aoi_ms, self.nominal_aoi_ms = 260.0, 20.0
+            self.thrust_scale = 0.80
+            self.gust_amp = 0.30
 
         qos_pub = QoSProfile(
             reliability=ReliabilityPolicy.BEST_EFFORT,
@@ -140,20 +162,29 @@ class MultiUAVPX4Bridge(Node):
             )
             if controller_type == "code_cbf":
                 self.filters[i] = CoDeCBFFilter(
-                    u_max=8.0, v_max=2.5, dt=self.dt, r_safe=0.8,
+                    u_max=4.5, v_max=self.v_lim, dt=self.dt, r_safe=0.8,
                     kappa_z=2.0, rho_slack=100.0, lambda_slack=250.0,
                     alpha_target=0.05, gamma=0.035, lambda_aoi=3.0, lambda_tau_adabs=8.0,
                 )
             else:
                 self.filters[i] = OfflineConformalCBFFilter(
-                    q_static=1.024, u_max=8.0, v_max=2.5, dt=self.dt, r_safe=0.8
+                    q_static=1.024, u_max=4.5, v_max=self.v_lim, dt=self.dt, r_safe=0.8
                 )
 
         self.v_cmd_enu = {i: np.zeros(3) for i in range(1, num_drones + 1)}
         self.tick = 0
         self.mission_tick = 0
         self.mission_started = False
-        self.takeoff_ticks = 250  # min 5.0 s hover climb before horizontal swap
+        self.takeoff_ticks = 220  # min 4.4 s hover climb before horizontal swap
+        self.min_d_overall = 999.0
+        self.goal_time_s = None
+        self.total_effort = 0.0
+        self.solve_times = []
+        self.max_qhat = 0.0
+        self.goal_jitters = {
+            i: np.array([self.rng.uniform(-0.12, 0.12), self.rng.uniform(-0.12, 0.12), 0.0])
+            for i in range(1, num_drones + 1)
+        }
         self.start_wall = time.monotonic()
         self.done = False
 
@@ -278,16 +309,23 @@ class MultiUAVPX4Bridge(Node):
             for j in range(i + 1, self.num_drones + 1):
                 d = float(np.linalg.norm(self.poses_enu[i] - self.poses_enu[j]))
                 min_pair_dist = min(min_pair_dist, d)
+        self.min_d_overall = min(self.min_d_overall, min_pair_dist)
+
+        all_at_goal = all(
+            np.linalg.norm(self.poses_enu[i][:2] - (self.goals_enu[i] + self.goal_jitters[i])[:2]) < 0.55
+            for i in range(1, self.num_drones + 1)
+        )
+        if all_at_goal and self.goal_time_s is None:
+            self.goal_time_s = t_mission
 
         for i in range(1, self.num_drones + 1):
             p_i = self.poses_enu[i]
             v_i = self.vels_enu[i]
-            goal_i = self.goals_enu[i]
+            goal_i = self.goals_enu[i] + self.goal_jitters[i]
 
             # Nominal PD attraction toward goal
             err_p = goal_i - p_i
-            kp, kd = 1.35, 1.65
-            u_nom = np.clip(kp * err_p - kd * v_i, -4.5, 4.5)
+            u_nom = np.clip(self.kp * err_p - self.kd * v_i, -5.5, 5.5)
 
             # Build stale neighbor list based on AoI ticks
             neighbors = []
@@ -320,11 +358,25 @@ class MultiUAVPX4Bridge(Node):
                 u_safe, delta_val, solve_ms = self.filters[i].filter_control(p_i, v_i, u_nom, neighbors)
                 q_hat = 1.024
 
+            self.solve_times.append(solve_ms)
+            self.max_qhat = max(self.max_qhat, q_hat)
+            self.total_effort += float(np.sum(u_safe ** 2)) * self.dt
+
+            # Optional non-stationary wind gust + thrust deficit (S3_compound)
+            gust = np.zeros(3)
+            if self.gust_amp > 0.0 and 0.8 <= t_mission <= 3.2:
+                gust = np.array([
+                    self.gust_amp * math.sin(2.5 * t_mission + i),
+                    self.gust_amp * 0.65 * math.cos(3.0 * t_mission),
+                    0.0,
+                ])
+            u_applied = self.thrust_scale * u_safe + gust
+
             # Clean velocity integration without artificial damping
-            self.v_cmd_enu[i] = self.v_cmd_enu[i] + u_safe * self.dt
+            self.v_cmd_enu[i] = self.v_cmd_enu[i] + u_applied * self.dt
             speed = np.linalg.norm(self.v_cmd_enu[i])
-            if speed > 2.4:
-                self.v_cmd_enu[i] = self.v_cmd_enu[i] * (2.4 / speed)
+            if speed > self.v_lim:
+                self.v_cmd_enu[i] = self.v_cmd_enu[i] * (self.v_lim / speed)
 
             self._publish_offboard_heartbeat(i, use_pos=False)
             self._publish_setpoint(i, vel_enu=self.v_cmd_enu[i], acc_enu=None)
@@ -338,7 +390,22 @@ class MultiUAVPX4Bridge(Node):
             ])
 
         if t_mission >= self.mission_duration:
-            self.get_logger().info(f"Mission complete ({self.controller_type}), min_d={min_pair_dist:.3f} m")
+            summary = {
+                "scenario": self.scenario,
+                "controller": self.controller_type,
+                "seed": self.seed,
+                "min_d_m": round(self.min_d_overall, 4),
+                "breach": bool(self.min_d_overall < 0.80),
+                "goal_reached": bool(self.goal_time_s is not None),
+                "mission_time_s": round(self.goal_time_s if self.goal_time_s is not None else self.mission_duration, 3),
+                "control_effort": round(self.total_effort / self.num_drones, 3),
+                "mean_solve_ms": round(float(np.mean(self.solve_times)) if self.solve_times else 0.0, 3),
+                "max_qhat": round(self.max_qhat, 4),
+            }
+            os.makedirs(os.path.dirname(os.path.abspath(self.summary_json)), exist_ok=True)
+            with open(self.summary_json, "w") as jf:
+                json.dump(summary, jf, indent=2)
+            self.get_logger().info(f"Mission complete: {summary}")
             self.csv_file.flush()
             self.done = True
 
@@ -347,15 +414,21 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--num-drones", type=int, default=2)
     parser.add_argument("--controller", choices=["code_cbf", "offline_conformal"], default="code_cbf")
+    parser.add_argument("--scenario", choices=["S1_nominal", "S2_jamming", "S3_compound"], default="S2_jamming")
+    parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--log-path", type=str, default="/tmp/px4_sitl_log.csv")
-    parser.add_argument("--duration", type=float, default=18.0)
+    parser.add_argument("--summary-json", type=str, default="/tmp/px4_sitl_summary.json")
+    parser.add_argument("--duration", type=float, default=12.0)
     args = parser.parse_args()
 
     rclpy.init()
     node = MultiUAVPX4Bridge(
         num_drones=args.num_drones,
         controller_type=args.controller,
+        scenario=args.scenario,
+        seed=args.seed,
         log_path=args.log_path,
+        summary_json=args.summary_json,
         mission_duration=args.duration,
     )
     try:
@@ -364,7 +437,8 @@ def main():
     finally:
         node.csv_file.close()
         node.destroy_node()
-        rclpy.shutdown()
+        if rclpy.ok():
+            rclpy.shutdown()
 
 
 if __name__ == "__main__":

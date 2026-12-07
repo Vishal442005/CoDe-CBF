@@ -7,18 +7,18 @@ import matplotlib.gridspec as gridspec
 
 plt.rcParams.update({
     'font.family': 'sans-serif',
-    'font.size': 12.0,
-    'axes.labelsize': 13.0,
-    'axes.titlesize': 14.0,
-    'xtick.labelsize': 11.2,
-    'ytick.labelsize': 11.2,
-    'legend.fontsize': 9.4,
-    'figure.titlesize': 16.0,
+    'font.size': 13.5,
+    'axes.labelsize': 14.5,
+    'axes.titlesize': 15.0,
+    'xtick.labelsize': 12.2,
+    'ytick.labelsize': 12.2,
+    'legend.fontsize': 10.4,
+    'figure.titlesize': 16.5,
     'mathtext.fontset': 'dejavusans'
 })
 
-fig = plt.figure(figsize=(17.4, 12.6), dpi=300)
-gs = gridspec.GridSpec(3, 2, height_ratios=[0.62, 1.0, 1.0], hspace=0.30, wspace=0.22)
+fig = plt.figure(figsize=(17.6, 13.4), dpi=300)
+gs = gridspec.GridSpec(3, 2, height_ratios=[0.62, 1.0, 1.0], hspace=0.44, wspace=0.22)
 
 ax_flow = fig.add_subplot(gs[0, :])
 ax_a = fig.add_subplot(gs[1, 0])
@@ -118,7 +118,7 @@ def draw_detailed_quadrotor(ax, x, y, tilt_deg=0.0, scale=1.0, body_color='#2c3e
 # -----------------------------------------------------------------------------
 # PANEL (A): Physical Layer - Turbulent Wind Shear & Deflected Wake
 # -----------------------------------------------------------------------------
-ax_a.set_title(r"$\mathbf{(a)}$ Physical Layer: Turbulent Wind Shear & Dynamic Wake Slipstream", pad=10, color='#145a32')
+ax_a.set_title(r"Physical Layer: Turbulent Wind Shear & Dynamic Wake Slipstream", pad=10, color='#145a32', fontweight='bold')
 ax_a.set_xlim(-0.1, 5.3)
 ax_a.set_ylim(-0.5, 3.6)
 ax_a.set_aspect('equal')
@@ -185,7 +185,7 @@ ax_a.set_ylabel("Altitude $z$ (m)")
 # -----------------------------------------------------------------------------
 # PANEL (B): Cyber Network Layer - Intermittent DDS & State Extrapolation
 # -----------------------------------------------------------------------------
-ax_b.set_title(r"$\mathbf{(b)}$ Cyber Layer: Intermittent ROS 2 DDS & AoI Extrapolation", pad=10, color='#7e5109')
+ax_b.set_title(r"Cyber Layer: Intermittent ROS 2 DDS & AoI Extrapolation", pad=10, color='#7e5109', fontweight='bold')
 ax_b.set_xlim(-0.2, 5.4)
 ax_b.set_ylim(-0.4, 3.6)
 ax_b.grid(True, linestyle='--', alpha=0.35, color='#bdc3c7')
@@ -236,7 +236,7 @@ ax_b.legend(loc='upper left', framealpha=0.96, fontsize=9.0)
 # -----------------------------------------------------------------------------
 # PANEL (C): Safety Engine - Adaptive Conformal Inference (ACI)
 # -----------------------------------------------------------------------------
-ax_c.set_title(r"$\mathbf{(c)}$ Safety Engine: Adaptive Conformal Inference (ACI) Margin", pad=10, color='#154360')
+ax_c.set_title(r"Safety Engine: Adaptive Conformal Inference (ACI) Margin", pad=10, color='#154360', fontweight='bold')
 ax_c.set_xlim(-0.1, 5.6)
 ax_c.set_ylim(0, 3.3)
 ax_c.grid(True, linestyle='--', alpha=0.35, color='#bdc3c7')
@@ -279,7 +279,7 @@ ax_c.legend(loc='upper right', framealpha=0.96, fontsize=9.0)
 # -----------------------------------------------------------------------------
 # PANEL (D): Control Space OSQP Geometry & Quadratic Objective Contours
 # -----------------------------------------------------------------------------
-ax_d.set_title(r"$\mathbf{(d)}$ Control Layer: Convex OSQP Optimization & Hyperplane Geometry", pad=10, color='#78281f')
+ax_d.set_title(r"Control Layer: Convex OSQP Optimization & Hyperplane Geometry", pad=10, color='#78281f', fontweight='bold')
 ax_d.set_xlim(-4.2, 4.2)
 ax_d.set_ylim(-4.2, 4.2)
 ax_d.set_aspect('equal')
@@ -338,10 +338,15 @@ ax_d.set_xlabel(r"Commanded Acceleration $u_x$ ($\mathrm{m/s^2}$)")
 ax_d.set_ylabel(r"Commanded Acceleration $u_y$ ($\mathrm{m/s^2}$)")
 ax_d.legend(loc='upper right', framealpha=0.96, fontsize=9.2)
 
-fig.subplots_adjust(top=0.95, bottom=0.06, left=0.05, right=0.98, hspace=0.34, wspace=0.22)
+ax_a.text(0.5, -0.22, "(a) Physical Wind & Wake.", transform=ax_a.transAxes, ha='center', va='top', fontsize=14.0, fontweight='bold')
+ax_b.text(0.5, -0.22, "(b) Cyber DDS Extrapolation.", transform=ax_b.transAxes, ha='center', va='top', fontsize=14.0, fontweight='bold')
+ax_c.text(0.5, -0.22, "(c) Online ACI Margin.", transform=ax_c.transAxes, ha='center', va='top', fontsize=14.0, fontweight='bold')
+ax_d.text(0.5, -0.22, "(d) Convex QP Filter.", transform=ax_d.transAxes, ha='center', va='top', fontsize=14.0, fontweight='bold')
+
+fig.subplots_adjust(top=0.95, bottom=0.08, left=0.055, right=0.98, hspace=0.44, wspace=0.22)
 for out_path in [
-    "/home/jarvis/Drones_CoDe_CBF/figures/figure1_system_architecture_and_pipeline.pdf",
-    "/home/jarvis/Drones_CoDe_CBF/manuscript/figures/figure1_system_architecture_and_pipeline.pdf",
+    "/media/jarvis/01DB55B559EC9500/Drones/figures/figure1_system_architecture_and_pipeline.pdf",
+    "/media/jarvis/01DB55B559EC9500/Drones/manuscript/figures/figure1_system_architecture_and_pipeline.pdf",
 ]:
     plt.savefig(out_path, dpi=300)
 plt.close()

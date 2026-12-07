@@ -11,19 +11,19 @@ from matplotlib.patches import Ellipse
 
 plt.rcParams.update({
     'font.family': 'sans-serif',
-    'font.size': 11.5,
-    'axes.labelsize': 12.8,
-    'axes.titlesize': 13.4,
-    'xtick.labelsize': 11.0,
-    'ytick.labelsize': 11.0,
-    'legend.fontsize': 9.2,
+    'font.size': 13.5,
+    'axes.labelsize': 14.5,
+    'axes.titlesize': 14.5,
+    'xtick.labelsize': 12.0,
+    'ytick.labelsize': 12.0,
+    'legend.fontsize': 10.2,
     'mathtext.fontset': 'dejavusans'
 })
 
-loader = RealAerodynamicDataLoader("/home/jarvis/Drones_CoDe_CBF/data")
+loader = RealAerodynamicDataLoader("/media/jarvis/01DB55B559EC9500/Drones/data")
 
-fig = plt.figure(figsize=(11.2, 7.3), dpi=300)
-gs = gridspec.GridSpec(2, 2, height_ratios=[1.0, 1.0], hspace=0.38, wspace=0.28)
+fig = plt.figure(figsize=(11.6, 8.2), dpi=300)
+gs = gridspec.GridSpec(2, 2, height_ratios=[1.0, 1.0], hspace=0.52, wspace=0.28)
 
 ax_a = fig.add_subplot(gs[0, 0])
 ax_b = fig.add_subplot(gs[0, 1])
@@ -63,7 +63,7 @@ ax_a.annotate(f'Peak Gust: {v_peak:.2f} m/s\n($I_u = 22.8\%$)',
 ax_a.axhline(0, color='gray', lw=0.9, ls=':')
 ax_a.set_xlabel("Flight Time (s)")
 ax_a.set_ylabel("Wind Velocity (m/s)")
-ax_a.set_title(r"$\mathbf{(a)}$ 3D Sonic Anemometer Wind (NREL)", pad=9)
+ax_a.set_title(r"3D Sonic Anemometer Wind (NREL)", pad=9, fontweight='bold')
 ax_a.set_ylim(-6.8, 11.4)
 ax_a.set_xlim(0, 10.0)
 ax_a.grid(True, linestyle='--', alpha=0.45)
@@ -95,7 +95,7 @@ ax_b.text(0.03, 0.95,
 
 ax_b.set_xlabel("Horizontal Wind Speed (m/s)")
 ax_b.set_ylabel("Probability Density")
-ax_b.set_title(r"$\mathbf{(b)}$ Non-Gaussian Wind Distribution", pad=9)
+ax_b.set_title(r"Non-Gaussian Wind Distribution", pad=9, fontweight='bold')
 ax_b.set_xlim(0.5, 8.5)
 ax_b.set_ylim(0, 0.48)
 ax_b.grid(True, linestyle='--', alpha=0.45)
@@ -155,7 +155,7 @@ ax_c.annotate("Shock: $-4.24\\,\\mathrm{m/s^2}$\n(@ $r_{\\mathrm{safe}}=0.8$ m)"
 
 ax_c.set_xlabel("Lateral Offset $r$ (m)")
 ax_c.set_ylabel(r"Vertical Gap $\Delta z$ (m)")
-ax_c.set_title(r"$\mathbf{(c)}$ Downwash Deficit Field", pad=9)
+ax_c.set_title(r"Downwash Deficit Field", pad=9, fontweight='bold')
 ax_c.set_xlim(-0.05, 1.85)
 ax_c.set_ylim(0.4, 3.65)
 ax_c.grid(True, linestyle='--', alpha=0.35)
@@ -205,16 +205,21 @@ ax_d.text(0.03, 0.95,
 
 ax_d.set_xlabel("Packet Sequence $k$")
 ax_d.set_ylabel("Age-of-Information (ms)")
-ax_d.set_title(r"$\mathbf{(d)}$ ROS 2 DDS Packet Staleness", pad=9)
+ax_d.set_title(r"ROS 2 DDS Packet Staleness", pad=9, fontweight='bold')
 ax_d.set_xlim(0, 250)
 ax_d.set_ylim(0, 148)
 ax_d.grid(True, linestyle='--', alpha=0.45)
-ax_d.legend(loc="upper right", framealpha=0.95, fontsize=9.0)
+ax_d.legend(loc="upper right", framealpha=0.95, fontsize=9.8)
 
-fig.subplots_adjust(top=0.93, bottom=0.09, left=0.08, right=0.97, hspace=0.38, wspace=0.28)
+ax_a.text(0.5, -0.25, "(a) 3D Wind Turbulence.", transform=ax_a.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
+ax_b.text(0.5, -0.25, "(b) Wind Speed PDF.", transform=ax_b.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
+ax_c.text(0.5, -0.25, "(c) Rotor Wake Deficit.", transform=ax_c.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
+ax_d.text(0.5, -0.25, "(d) DDS Packet AoI.", transform=ax_d.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
+
+fig.subplots_adjust(top=0.93, bottom=0.12, left=0.08, right=0.97, hspace=0.52, wspace=0.28)
 for out_path in [
-    "/home/jarvis/Drones_CoDe_CBF/figures/phase1_real_wind_and_downwash_profiles.pdf",
-    "/home/jarvis/Drones_CoDe_CBF/manuscript/figures/phase1_real_wind_and_downwash_profiles.pdf",
+    "/media/jarvis/01DB55B559EC9500/Drones/figures/phase1_real_wind_and_downwash_profiles.pdf",
+    "/media/jarvis/01DB55B559EC9500/Drones/manuscript/figures/phase1_real_wind_and_downwash_profiles.pdf",
 ]:
     plt.savefig(out_path, dpi=300)
 plt.close()

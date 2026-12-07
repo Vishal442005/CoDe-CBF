@@ -15,12 +15,12 @@ from src.code_cbf.adaptive_conformal import AdaptiveConformalTracker
 
 plt.rcParams.update({
     'font.family': 'sans-serif',
-    'font.size': 11.8,
-    'axes.labelsize': 13.0,
-    'axes.titlesize': 13.8,
-    'xtick.labelsize': 11.0,
-    'ytick.labelsize': 11.0,
-    'legend.fontsize': 9.2,
+    'font.size': 13.5,
+    'axes.labelsize': 14.5,
+    'axes.titlesize': 14.5,
+    'xtick.labelsize': 12.5,
+    'ytick.labelsize': 12.5,
+    'legend.fontsize': 10.5,
     'mathtext.fontset': 'dejavusans'
 })
 
@@ -55,7 +55,7 @@ ax_b = fig.add_subplot(gs[0, 1])
 ax_c = fig.add_subplot(gs[0, 2])
 
 # Panel (a): Finite-Horizon Regret Convergence
-ax_a.set_title(r"$\mathbf{(a)}$ Finite-Horizon Regret $\mathcal{R}_t$ (Theorem 1)", pad=10)
+ax_a.set_title(r"Finite-Horizon Regret $\mathcal{R}_t$ (Theorem 1)", pad=10, fontweight='bold')
 regret_95 = np.array(tracker_95.regret_history)[1:]
 steps_arr = np.arange(1, T_steps + 1)
 avg_regret = regret_95 / steps_arr
@@ -90,7 +90,7 @@ ax_a.grid(True, linestyle='--', alpha=0.45)
 ax_a.legend(loc='upper right', framealpha=0.95, fontsize=9.0)
 
 # Panel (b): Dual-Rate Attribution & Margin Decomposition
-ax_b.set_title(r"$\mathbf{(b)}$ Dual-Rate Margin: $\hat{q}_t = q_{\mathrm{phys}} + q_{\mathrm{net}}$", pad=10)
+ax_b.set_title(r"Dual-Rate Margin: $\hat{q}_t = q_{\mathrm{phys}} + q_{\mathrm{net}}$", pad=10, fontweight='bold')
 q_phys = np.array(tracker_95.attribution_phys_history)
 q_net = np.array(tracker_95.attribution_net_history)
 q_eff = np.array(tracker_95.effective_margin_history)
@@ -121,7 +121,7 @@ ax_b.grid(True, linestyle='--', alpha=0.45)
 ax_b.legend(loc='upper left', framealpha=0.95, fontsize=8.2)
 
 # Panel (c): Coverage Calibration Across Targets
-ax_c.set_title(r"$\mathbf{(c)}$ Empirical Coverage Calibration", pad=10)
+ax_c.set_title(r"Empirical Coverage Calibration", pad=10, fontweight='bold')
 target_alphas = np.array([0.01, 0.05, 0.10])
 target_coverages = 1.0 - target_alphas
 empirical_coverages = np.array([
@@ -149,12 +149,16 @@ ax_c.set_ylabel(r"Empirical Coverage $1 - \bar{e}_T$")
 ax_c.set_xlim(0.87, 1.01)
 ax_c.set_ylim(0.74, 1.03)
 ax_c.grid(True, linestyle='--', alpha=0.45)
-ax_c.legend(loc='lower right', framealpha=0.95, fontsize=8.4)
+ax_c.legend(loc='lower right', framealpha=0.95, fontsize=9.8)
 
-fig.subplots_adjust(top=0.90, bottom=0.14, left=0.06, right=0.985, wspace=0.26)
+ax_a.text(0.5, -0.25, "(a) Regret Convergence.", transform=ax_a.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
+ax_b.text(0.5, -0.25, "(b) Dual-Rate Attribution.", transform=ax_b.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
+ax_c.text(0.5, -0.25, "(c) Coverage Calibration.", transform=ax_c.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
+
+fig.subplots_adjust(top=0.90, bottom=0.21, left=0.065, right=0.985, wspace=0.28)
 for out_path in [
-    "/home/jarvis/Drones_CoDe_CBF/figures/figure6_conformal_regret_and_attribution.pdf",
-    "/home/jarvis/Drones_CoDe_CBF/manuscript/figures/figure6_conformal_regret_and_attribution.pdf",
+    "/media/jarvis/01DB55B559EC9500/Drones/figures/figure6_conformal_regret_and_attribution.pdf",
+    "/media/jarvis/01DB55B559EC9500/Drones/manuscript/figures/figure6_conformal_regret_and_attribution.pdf",
 ]:
     plt.savefig(out_path, dpi=300)
 plt.close(fig)

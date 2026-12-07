@@ -6,17 +6,17 @@ import matplotlib.gridspec as gridspec
 
 plt.rcParams.update({
     'font.family': 'sans-serif',
-    'font.size': 11.5,
-    'axes.labelsize': 12.6,
-    'axes.titlesize': 13.2,
-    'xtick.labelsize': 10.8,
-    'ytick.labelsize': 10.8,
-    'legend.fontsize': 9.0,
+    'font.size': 13.5,
+    'axes.labelsize': 14.5,
+    'axes.titlesize': 14.5,
+    'xtick.labelsize': 12.0,
+    'ytick.labelsize': 12.0,
+    'legend.fontsize': 10.2,
     'mathtext.fontset': 'dejavusans'
 })
 
-fig = plt.figure(figsize=(11.2, 7.2), dpi=300)
-gs = gridspec.GridSpec(2, 2, height_ratios=[1.12, 1.0], hspace=0.38, wspace=0.28)
+fig = plt.figure(figsize=(11.6, 8.2), dpi=300)
+gs = gridspec.GridSpec(2, 2, height_ratios=[1.10, 1.0], hspace=0.52, wspace=0.28)
 
 ax_a = fig.add_subplot(gs[0, 0])
 ax_b = fig.add_subplot(gs[0, 1])
@@ -49,7 +49,7 @@ def draw_drone(ax, x, y, tilt_deg=0.0, scale=1.0, body_color='#2c3e50', arm_colo
                              facecolor=rotor_color, edgecolor='#922b21', lw=1.1, alpha=0.82, zorder=9))
 
 # Panel (a): Hover Condition
-ax_a.set_title(r"$\mathbf{(a)}$ Hover: Static Wake ($\mathbf{v}_j = \mathbf{0}$)", pad=8)
+ax_a.set_title(r"Hover: Static Wake ($\mathbf{v}_j = \mathbf{0}$)", pad=8, fontweight='bold')
 ax_a.add_patch(Circle((0, 0), r_safe, fill=False, edgecolor='#7f8c8d', linestyle='--', lw=2.0, label=r'Isotropic ($r_{\mathrm{safe}}=0.8$ m)'))
 ax_a.add_patch(Ellipse((0, 0), width=2*r_safe, height=2*kappa_z*r_safe, angle=0,
                        facecolor='#e74c3c', alpha=0.22, edgecolor='#c0392b', lw=2.2, label=r'Static ($\kappa_z=2.0$)'))
@@ -77,7 +77,7 @@ ax_a.set_aspect('equal')
 # Panel (b): Dynamic Tilt-Aware Wake Deflection
 theta_wake_rad = np.arctan2(v_forward, v_induced)
 theta_wake_deg = np.degrees(theta_wake_rad)
-ax_b.set_title(r"$\mathbf{(b)}$ Forward Flight: Wake $\mathbf{E}_j(\mathbf{v}_j)$", pad=8)
+ax_b.set_title(r"Forward Flight: Wake $\mathbf{E}_j(\mathbf{v}_j)$", pad=8, fontweight='bold')
 
 ax_b.add_patch(Ellipse((0, 0), width=2*r_safe, height=2*kappa_z*r_safe, angle=0,
                        facecolor='none', edgecolor='#95a5a6', linestyle=':', lw=2.0, label='Static (Unaligned)'))
@@ -117,7 +117,7 @@ ax_b.legend(loc='upper right', framealpha=0.95, fontsize=8.8)
 ax_b.set_aspect('equal')
 
 # Panel (c): Wake Deflection Angle vs Flight Speed
-ax_c.set_title(r"$\mathbf{(c)}$ Wake Deflection $\theta_{\mathrm{wake}}$ vs Speed", pad=8)
+ax_c.set_title(r"Wake Deflection $\theta_{\mathrm{wake}}$ vs Speed", pad=8, fontweight='bold')
 speeds = np.linspace(0, 8.0, 150)
 theta_deg_curves = np.degrees(np.arctan2(speeds, v_induced))
 theta_deg_clipped = np.minimum(theta_deg_curves, 45.0)
@@ -144,7 +144,7 @@ ax_c.grid(True, linestyle='--', alpha=0.45)
 ax_c.legend(loc='lower right', framealpha=0.95, fontsize=8.8)
 
 # Panel (d): Barrier Margin h_ij along Trailing Path
-ax_d.set_title(r"$\mathbf{(d)}$ Barrier $h_{ij}$ Along Wake ($\Delta z = -1.2$ m)", pad=8)
+ax_d.set_title(r"Barrier $h_{ij}$ Along Wake ($\Delta z = -1.2$ m)", pad=8, fontweight='bold')
 x_eval = np.linspace(-2.5, 2.0, 250)
 z_eval = -1.2
 h_iso = (x_eval**2 + z_eval**2) - r_safe**2
@@ -177,10 +177,15 @@ ax_d.set_ylim(-1.2, 5.1)
 ax_d.grid(True, linestyle='--', alpha=0.45)
 ax_d.legend(loc='upper right', framealpha=0.95, fontsize=8.8)
 
-fig.subplots_adjust(top=0.93, bottom=0.09, left=0.08, right=0.98, hspace=0.38, wspace=0.28)
+ax_a.text(0.5, -0.25, "(a) Hover: Static Wake.", transform=ax_a.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
+ax_b.text(0.5, -0.25, "(b) Forward Flight Wake.", transform=ax_b.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
+ax_c.text(0.5, -0.27, "(c) Deflection vs. Speed.", transform=ax_c.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
+ax_d.text(0.5, -0.27, "(d) Barrier Margin Along Wake.", transform=ax_d.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
+
+fig.subplots_adjust(top=0.94, bottom=0.12, left=0.08, right=0.98, hspace=0.52, wspace=0.28)
 for out_path in [
-    "/home/jarvis/Drones_CoDe_CBF/figures/figure5_wake_deflection_geometry.pdf",
-    "/home/jarvis/Drones_CoDe_CBF/manuscript/figures/figure5_wake_deflection_geometry.pdf",
+    "/media/jarvis/01DB55B559EC9500/Drones/figures/figure5_wake_deflection_geometry.pdf",
+    "/media/jarvis/01DB55B559EC9500/Drones/manuscript/figures/figure5_wake_deflection_geometry.pdf",
 ]:
     plt.savefig(out_path, dpi=300)
 plt.close()

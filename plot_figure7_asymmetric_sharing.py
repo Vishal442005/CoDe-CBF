@@ -16,12 +16,12 @@ from src.code_cbf.baselines import calibrate_offline_conformal_quantile
 
 plt.rcParams.update({
     'font.family': 'sans-serif',
-    'font.size': 11.4,
-    'axes.labelsize': 12.6,
-    'axes.titlesize': 13.2,
-    'xtick.labelsize': 10.6,
-    'ytick.labelsize': 10.6,
-    'legend.fontsize': 8.6,
+    'font.size': 13.5,
+    'axes.labelsize': 14.5,
+    'axes.titlesize': 14.5,
+    'xtick.labelsize': 12.0,
+    'ytick.labelsize': 12.0,
+    'legend.fontsize': 10.0,
     'mathtext.fontset': 'dejavusans'
 })
 
@@ -35,15 +35,15 @@ res_code = sim_code.run_simulation(max_steps=300, wind_offset=200, ood_mode="rf_
 sim_off = MultiUAVSwarmSimulator(ScenarioGenerator.get_scenario(2, seed=0), controller_type="offline_conformal", data_loader=loader, q_offline=q_id)
 res_off = sim_off.run_simulation(max_steps=300, wind_offset=200, ood_mode="rf_jamming_aoi", shift_step=35)
 
-fig = plt.figure(figsize=(11.2, 7.2), dpi=300)
-gs = gridspec.GridSpec(2, 2, height_ratios=[1.0, 1.0], hspace=0.40, wspace=0.28)
+fig = plt.figure(figsize=(11.6, 8.2), dpi=300)
+gs = gridspec.GridSpec(2, 2, height_ratios=[1.0, 1.0], hspace=0.52, wspace=0.28)
 ax_a = fig.add_subplot(gs[0, 0])
 ax_b = fig.add_subplot(gs[0, 1])
 ax_c = fig.add_subplot(gs[1, 0])
 ax_d = fig.add_subplot(gs[1, 1])
 
 # Panel (a): Dynamic Asymmetric Responsibility Factor A-DABS
-ax_a.set_title(r"$\mathbf{(a)}$ Dynamic Responsibility $\eta_{ij}(\tau_{ij})$", pad=8)
+ax_a.set_title(r"Dynamic Responsibility $\eta_{ij}(\tau_{ij})$", pad=8, fontweight='bold')
 tau_ticks = np.linspace(0, 15, 200)
 tau_ms = tau_ticks * 20.0
 dt = 0.02
@@ -75,7 +75,7 @@ ax_a.grid(True, linestyle='--', alpha=0.45)
 ax_a.legend(loc='lower right', framealpha=0.95, fontsize=8.2, ncol=2, columnspacing=0.7)
 
 # Panel (b): Velocity-Closing Adaptive Pole Scaling (V-CAPS)
-ax_b.set_title(r"$\mathbf{(b)}$ Closing-Speed Pole Scaling (V-CAPS)", pad=8)
+ax_b.set_title(r"Closing-Speed Pole Scaling (V-CAPS)", pad=8, fontweight='bold')
 v_rel = np.linspace(-2.0, 6.0, 200)
 a1_0, a2_0, kv, vmax = 6.0, 6.5, 0.65, 4.0
 ratio = np.clip(np.maximum(0.0, v_rel) / vmax, 0.0, 1.5)
@@ -101,7 +101,7 @@ ax_b.grid(True, linestyle='--', alpha=0.45)
 ax_b.legend(loc='lower left', framealpha=0.95, fontsize=8.2, ncol=2, columnspacing=0.7)
 
 # Panel (c): Real Simulated Separation Distance Under RF Jamming AoI
-ax_c.set_title(r"$\mathbf{(c)}$ Real Encounter Under 250 ms RF Jamming", pad=8)
+ax_c.set_title(r"Real Encounter Under 250 ms RF Jamming", pad=8, fontweight='bold')
 d_code = np.array(sim_code.agents[1].min_dist_history)
 d_off = np.array(sim_off.agents[1].min_dist_history)
 t_c = np.arange(len(d_code)) * 0.02
@@ -139,7 +139,7 @@ ax_c.grid(True, linestyle='--', alpha=0.45)
 ax_c.legend(loc='upper right', framealpha=0.95, fontsize=8.4)
 
 # Panel (d): Real Control Acceleration Profile u_i(t) from CoDe-CBF
-ax_d.set_title(r"$\mathbf{(d)}$ Real Filtered Acceleration $\mathbf{u}_i(t)$", pad=8)
+ax_d.set_title(r"Real Filtered Acceleration $\mathbf{u}_i(t)$", pad=8, fontweight='bold')
 u_hist = np.array(sim_code.agents[1].u_history)
 t_u = np.arange(len(u_hist)) * 0.02
 
@@ -157,10 +157,15 @@ ax_d.set_ylim(-9.2, 9.2)
 ax_d.grid(True, linestyle='--', alpha=0.45)
 ax_d.legend(loc='lower right', framealpha=0.95, fontsize=8.2, ncol=2, columnspacing=0.7)
 
-fig.subplots_adjust(top=0.92, bottom=0.10, left=0.08, right=0.98, hspace=0.40, wspace=0.28)
+ax_a.text(0.5, -0.26, "(a) Responsibility Factor.", transform=ax_a.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
+ax_b.text(0.5, -0.26, "(b) V-CAPS Pole Scaling.", transform=ax_b.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
+ax_c.text(0.5, -0.26, "(c) Separation Under Jamming.", transform=ax_c.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
+ax_d.text(0.5, -0.26, "(d) Filtered Acceleration.", transform=ax_d.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
+
+fig.subplots_adjust(top=0.93, bottom=0.12, left=0.08, right=0.98, hspace=0.52, wspace=0.28)
 for out_path in [
-    "/home/jarvis/Drones_CoDe_CBF/figures/figure7_asymmetric_sharing_and_pole_scaling.pdf",
-    "/home/jarvis/Drones_CoDe_CBF/manuscript/figures/figure7_asymmetric_sharing_and_pole_scaling.pdf",
+    "/media/jarvis/01DB55B559EC9500/Drones/figures/figure7_asymmetric_sharing_and_pole_scaling.pdf",
+    "/media/jarvis/01DB55B559EC9500/Drones/manuscript/figures/figure7_asymmetric_sharing_and_pole_scaling.pdf",
 ]:
     plt.savefig(out_path, dpi=300)
 plt.close(fig)

@@ -1,0 +1,7 @@
+scenario,controller,n_runs,breach_pct,min_d_mean,min_d_std,min_d_worst,goal_pct,time_mean,time_std,effort_mean,effort_std,solve_mean_ms,max_qhat,p_val_min_d
+S1_nominal,code_cbf,5,20.0,0.891,0.186,0.585,100.0,6.66,3.9,120.89,74.76,0.312,3.24,0.0754
+S1_nominal,offline_conformal,5,100.0,0.683,0.03,0.648,100.0,4.54,0.07,64.75,1.37,0.24,1.024,0.0754
+S2_jamming,code_cbf,5,40.0,0.846,0.12,0.703,80.0,9.45,4.78,168.12,106.95,0.326,3.24,0.1111
+S2_jamming,offline_conformal,5,80.0,0.6,0.331,0.095,80.0,8.1,5.37,142.24,105.63,0.232,1.024,0.1111
+S3_compound,code_cbf,5,40.0,0.859,0.248,0.621,100.0,9.35,2.14,146.42,44.56,0.296,3.24,0.2738
+S3_compound,offline_conformal,5,60.0,0.692,0.301,0.17,100.0,6.88,2.03,105.37,48.09,0.206,1.024,0.2738

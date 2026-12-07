@@ -12,17 +12,17 @@ from src.simulation.data_loader import RealAerodynamicDataLoader
 
 plt.rcParams.update({
     'font.family': 'sans-serif',
-    'font.size': 11.4,
-    'axes.labelsize': 12.6,
-    'axes.titlesize': 13.2,
-    'xtick.labelsize': 10.6,
-    'ytick.labelsize': 10.6,
-    'legend.fontsize': 8.6,
+    'font.size': 13.5,
+    'axes.labelsize': 14.5,
+    'axes.titlesize': 14.5,
+    'xtick.labelsize': 11.8,
+    'ytick.labelsize': 12.0,
+    'legend.fontsize': 9.8,
     'mathtext.fontset': 'dejavusans'
 })
 
-loader = RealAerodynamicDataLoader("/home/jarvis/Drones_CoDe_CBF/data")
-df = pd.read_csv("/home/jarvis/Drones_CoDe_CBF/data/processed/tier_a_1000_benchmark_results.csv")
+loader = RealAerodynamicDataLoader("/media/jarvis/01DB55B559EC9500/Drones/data")
+df = pd.read_csv("/media/jarvis/01DB55B559EC9500/Drones/data/processed/tier_a_1000_benchmark_results.csv")
 
 
 def draw_drone(ax, x, y, tilt_deg=0.0, scale=1.0, body_color='#2c3e50', arm_color='#34495e', rotor_color='#e74c3c'):
@@ -58,7 +58,7 @@ cfg2 = ScenarioGenerator.get_scenario(2, seed=10)
 sim2 = MultiUAVSwarmSimulator(cfg2, controller_type="code_cbf", data_loader=loader)
 res2 = sim2.run_simulation(max_steps=450, wind_offset=100)
 
-ax_t1.set_title(r"$\mathbf{(a)}$ 4-UAV Circle Swap (Vortex Avoidance)", pad=9)
+ax_t1.set_title(r"4-UAV Circle Swap (Vortex Avoidance)", pad=9, fontweight='bold')
 uav_colors = ['#1f77b4', '#27ae60', '#e67e22', '#8e44ad']
 uav_labels = [r'UAV 1 (E$\to$W)', r'UAV 2 (N$\to$S)', r'UAV 3 (W$\to$E)', r'UAV 4 (S$\to$N)']
 
@@ -109,7 +109,7 @@ res3_c = sim3.run_simulation(max_steps=380, wind_offset=120)
 sim3_nom = MultiUAVSwarmSimulator(cfg3, controller_type="nominal_hocbf", data_loader=loader)
 res3_n = sim3_nom.run_simulation(max_steps=380, wind_offset=120)
 
-ax_t2.set_title(r"$\mathbf{(b)}$ Stacked Flight & Wake Evasion", pad=9)
+ax_t2.set_title(r"Stacked Flight & Wake Evasion", pad=9, fontweight='bold')
 p1_c = np.array(sim3.agents[1].pos_history)
 p2_c = np.array(sim3.agents[2].pos_history)
 p2_n = np.array(sim3_nom.agents[2].pos_history)
@@ -162,10 +162,13 @@ ax_t2.set_ylim(0.45, 3.15)
 ax_t2.grid(True, linestyle='--', alpha=0.45)
 ax_t2.legend(loc="upper right", framealpha=0.95, fontsize=8.3)
 
-fig_traj.subplots_adjust(top=0.90, bottom=0.13, left=0.07, right=0.98, wspace=0.24)
+ax_t1.text(0.5, -0.25, "(a) 4-UAV Circle Swap.", transform=ax_t1.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
+ax_t2.text(0.5, -0.25, "(b) Stacked Wake Evasion.", transform=ax_t2.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
+
+fig_traj.subplots_adjust(top=0.90, bottom=0.22, left=0.075, right=0.98, wspace=0.26)
 for fig4_path in [
-    "/home/jarvis/Drones_CoDe_CBF/figures/figure4_multi_uav_trajectory_profiles.pdf",
-    "/home/jarvis/Drones_CoDe_CBF/manuscript/figures/figure4_multi_uav_trajectory_profiles.pdf",
+    "/media/jarvis/01DB55B559EC9500/Drones/figures/figure4_multi_uav_trajectory_profiles.pdf",
+    "/media/jarvis/01DB55B559EC9500/Drones/manuscript/figures/figure4_multi_uav_trajectory_profiles.pdf",
 ]:
     plt.savefig(fig4_path, dpi=300)
 plt.close(fig_traj)
@@ -174,8 +177,8 @@ print("Generated upgraded Figure 4!")
 # =============================================================================
 # PART 2: Figure 3: Tier-A 1,000-Seed Benchmark Comparison (5 Controllers)
 # =============================================================================
-fig_bm = plt.figure(figsize=(11.4, 7.3), dpi=300)
-gs_bm = gridspec.GridSpec(2, 2, height_ratios=[1.0, 1.0], hspace=0.42, wspace=0.28)
+fig_bm = plt.figure(figsize=(11.8, 8.3), dpi=300)
+gs_bm = gridspec.GridSpec(2, 2, height_ratios=[1.0, 1.0], hspace=0.54, wspace=0.28)
 ax_b1 = fig_bm.add_subplot(gs_bm[0, 0])
 ax_b2 = fig_bm.add_subplot(gs_bm[0, 1])
 ax_b3 = fig_bm.add_subplot(gs_bm[1, 0])
@@ -190,7 +193,7 @@ hatches = ['', '//', '..', '\\\\', 'xx']
 coll_pcts = [df[df["controller"] == c]["collision_occurred"].mean() * 100.0 for c in controllers]
 bars1 = ax_b1.bar(labels, coll_pcts, color=colors, alpha=0.88, edgecolor='#1a252f', lw=1.2, hatch=hatches)
 ax_b1.set_ylabel("Runs with Breach (%)")
-ax_b1.set_title(r"$\mathbf{(a)}$ Near-Collision Frequency ($d_{\min} < r_{\mathrm{safe}}$)", pad=8)
+ax_b1.set_title(r"Near-Collision Frequency ($d_{\min} < r_{\mathrm{safe}}$)", pad=8, fontweight='bold')
 ax_b1.grid(True, linestyle='--', alpha=0.45)
 ax_b1.set_ylim(0, max(coll_pcts) * 1.24)
 for bar in bars1:
@@ -209,7 +212,7 @@ ax_b1.annotate("9x Safer than\nOffline Conf.",
 eff_means = [df[df["controller"] == c]["control_effort"].mean() for c in controllers]
 bars2 = ax_b2.bar(labels, eff_means, color=colors, alpha=0.88, edgecolor='#1a252f', lw=1.2, hatch=hatches)
 ax_b2.set_ylabel(r"Control Effort $\mathbb{E}[\|\mathbf{u}_i\|^2]$")
-ax_b2.set_title(r"$\mathbf{(b)}$ Actuator Control Effort (Tier-A 1,000 Runs)", pad=8)
+ax_b2.set_title(r"Actuator Control Effort (Tier-A 1,000 Runs)", pad=8, fontweight='bold')
 ax_b2.grid(True, linestyle='--', alpha=0.45)
 ax_b2.set_ylim(0, max(eff_means) * 1.36)
 for bar in bars2:
@@ -239,7 +242,7 @@ ax_b3.axhline(0.8, color='#c0392b', linestyle='--', linewidth=2.0, label=r"Safe 
 ax_b3.fill_between([0.4, 5.6], 0.0, 0.8, color='#e74c3c', alpha=0.12)
 ax_b3.set_xlabel("Operational Stress Scenario")
 ax_b3.set_ylabel(r"Min Separation $d_{\min}$ (m)")
-ax_b3.set_title(r"$\mathbf{(c)}$ Pairwise Separation by Scenario", pad=8)
+ax_b3.set_title(r"Pairwise Separation by Scenario", pad=8, fontweight='bold')
 ax_b3.set_xticks(sc_indices)
 ax_b3.set_xticklabels(sc_labels)
 ax_b3.set_xlim(0.4, 5.6)
@@ -253,7 +256,7 @@ solve_stds = [df[df["controller"] == c]["solve_time_ms"].std() for c in controll
 bars4 = ax_b4.bar(labels, solve_means, yerr=solve_stds, color=colors, alpha=0.88, edgecolor='#1a252f',
                   lw=1.2, hatch=hatches, capsize=4)
 ax_b4.set_ylabel("Solve Latency (ms)")
-ax_b4.set_title(r"$\mathbf{(d)}$ Edge QP Compute Latency (< 0.25 ms)", pad=8)
+ax_b4.set_title(r"Edge QP Compute Latency (< 0.25 ms)", pad=8, fontweight='bold')
 ax_b4.grid(True, linestyle='--', alpha=0.45)
 ax_b4.set_ylim(0, max(solve_means) * 2.15)
 
@@ -269,10 +272,15 @@ for bar, std in zip(bars4, solve_stds):
                ha='center', va='bottom', fontweight='bold', fontsize=8.8,
                bbox=dict(boxstyle="round,pad=0.14", fc="#fdfefe", ec="#bdc3c7", lw=0.8, alpha=0.92))
 
-fig_bm.subplots_adjust(top=0.93, bottom=0.10, left=0.08, right=0.98, hspace=0.44, wspace=0.28)
+ax_b1.text(0.5, -0.27, "(a) Breach Frequency.", transform=ax_b1.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
+ax_b2.text(0.5, -0.27, "(b) Control Effort.", transform=ax_b2.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
+ax_b3.text(0.5, -0.27, "(c) Min Separation.", transform=ax_b3.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
+ax_b4.text(0.5, -0.27, "(d) QP Solve Latency.", transform=ax_b4.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
+
+fig_bm.subplots_adjust(top=0.93, bottom=0.12, left=0.08, right=0.98, hspace=0.54, wspace=0.28)
 for fig3_path in [
-    "/home/jarvis/Drones_CoDe_CBF/figures/figure3_tier_a_1000_seed_benchmark_comparison.pdf",
-    "/home/jarvis/Drones_CoDe_CBF/manuscript/figures/figure3_tier_a_1000_seed_benchmark_comparison.pdf",
+    "/media/jarvis/01DB55B559EC9500/Drones/figures/figure3_tier_a_1000_seed_benchmark_comparison.pdf",
+    "/media/jarvis/01DB55B559EC9500/Drones/manuscript/figures/figure3_tier_a_1000_seed_benchmark_comparison.pdf",
 ]:
     plt.savefig(fig3_path, dpi=300)
 plt.close(fig_bm)
