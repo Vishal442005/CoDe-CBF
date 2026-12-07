@@ -1,0 +1,13 @@
+{
+  "scenario": "S3_compound",
+  "controller": "code_cbf",
+  "seed": 7,
+  "min_d_m": 0.7067,
+  "env_breach": true,
+  "hard_collision": false,
+  "goal_reached": true,
+  "mission_time_s": 5.66,
+  "control_effort": 85.716,
+  "mean_solve_ms": 0.284,
+  "max_qhat": 3.24
+}

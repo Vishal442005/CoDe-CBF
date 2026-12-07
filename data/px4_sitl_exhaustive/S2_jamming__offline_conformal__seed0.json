@@ -1,0 +1,12 @@
+{
+  "scenario": "S2_jamming",
+  "controller": "offline_conformal",
+  "seed": 0,
+  "min_d_m": 0.0953,
+  "breach": true,
+  "goal_reached": false,
+  "mission_time_s": 17.5,
+  "control_effort": 324.694,
+  "mean_solve_ms": 0.238,
+  "max_qhat": 1.024
+}

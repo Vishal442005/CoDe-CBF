@@ -1,0 +1,13 @@
+{
+  "scenario": "S2_jamming",
+  "controller": "nominal_hocbf",
+  "seed": 15,
+  "min_d_m": 0.6433,
+  "env_breach": true,
+  "hard_collision": false,
+  "goal_reached": true,
+  "mission_time_s": 5.86,
+  "control_effort": 65.518,
+  "mean_solve_ms": 0.205,
+  "max_qhat": 0.0
+}

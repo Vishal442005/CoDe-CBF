@@ -1,0 +1,13 @@
+{
+  "scenario": "S1_nominal",
+  "controller": "offline_conformal",
+  "seed": 5,
+  "min_d_m": 0.7236,
+  "env_breach": true,
+  "hard_collision": false,
+  "goal_reached": true,
+  "mission_time_s": 4.74,
+  "control_effort": 54.069,
+  "mean_solve_ms": 0.232,
+  "max_qhat": 1.024
+}

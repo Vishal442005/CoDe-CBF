@@ -1,0 +1,13 @@
+{
+  "scenario": "S1_nominal",
+  "controller": "code_cbf",
+  "seed": 6,
+  "min_d_m": 1.0321,
+  "env_breach": false,
+  "hard_collision": false,
+  "goal_reached": true,
+  "mission_time_s": 5.88,
+  "control_effort": 81.655,
+  "mean_solve_ms": 0.294,
+  "max_qhat": 3.24
+}

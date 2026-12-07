@@ -1,0 +1,12 @@
+{
+  "scenario": "S2_jamming",
+  "controller": "code_cbf",
+  "seed": 2,
+  "min_d_m": 0.937,
+  "breach": false,
+  "goal_reached": true,
+  "mission_time_s": 10.2,
+  "control_effort": 150.074,
+  "mean_solve_ms": 0.341,
+  "max_qhat": 3.24
+}

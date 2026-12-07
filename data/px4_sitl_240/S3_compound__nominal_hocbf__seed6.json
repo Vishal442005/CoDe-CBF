@@ -1,0 +1,13 @@
+{
+  "scenario": "S3_compound",
+  "controller": "nominal_hocbf",
+  "seed": 6,
+  "min_d_m": 0.5119,
+  "env_breach": true,
+  "hard_collision": false,
+  "goal_reached": true,
+  "mission_time_s": 8.72,
+  "control_effort": 90.183,
+  "mean_solve_ms": 0.221,
+  "max_qhat": 0.0
+}

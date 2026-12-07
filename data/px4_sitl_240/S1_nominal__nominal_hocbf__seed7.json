@@ -1,0 +1,13 @@
+{
+  "scenario": "S1_nominal",
+  "controller": "nominal_hocbf",
+  "seed": 7,
+  "min_d_m": 0.6634,
+  "env_breach": true,
+  "hard_collision": false,
+  "goal_reached": true,
+  "mission_time_s": 4.94,
+  "control_effort": 55.247,
+  "mean_solve_ms": 0.221,
+  "max_qhat": 0.0
+}

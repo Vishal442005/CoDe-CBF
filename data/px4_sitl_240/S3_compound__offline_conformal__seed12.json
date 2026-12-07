@@ -1,0 +1,13 @@
+{
+  "scenario": "S3_compound",
+  "controller": "offline_conformal",
+  "seed": 12,
+  "min_d_m": 0.4238,
+  "env_breach": true,
+  "hard_collision": true,
+  "goal_reached": true,
+  "mission_time_s": 6.42,
+  "control_effort": 99.682,
+  "mean_solve_ms": 0.253,
+  "max_qhat": 1.024
+}
