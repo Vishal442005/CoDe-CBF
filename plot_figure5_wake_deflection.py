@@ -6,17 +6,17 @@ import matplotlib.gridspec as gridspec
 
 plt.rcParams.update({
     'font.family': 'sans-serif',
-    'font.size': 13.5,
-    'axes.labelsize': 14.5,
-    'axes.titlesize': 14.5,
-    'xtick.labelsize': 12.0,
-    'ytick.labelsize': 12.0,
-    'legend.fontsize': 10.2,
+    'font.size': 16.5,
+    'axes.labelsize': 18.0,
+    'axes.titlesize': 18.5,
+    'xtick.labelsize': 15.5,
+    'ytick.labelsize': 15.5,
+    'legend.fontsize': 12.5,
     'mathtext.fontset': 'dejavusans'
 })
 
 fig = plt.figure(figsize=(11.6, 8.2), dpi=300)
-gs = gridspec.GridSpec(2, 2, height_ratios=[1.10, 1.0], hspace=0.52, wspace=0.28)
+gs = gridspec.GridSpec(2, 2, height_ratios=[1.10, 1.0], hspace=0.60, wspace=0.30)
 
 ax_a = fig.add_subplot(gs[0, 0])
 ax_b = fig.add_subplot(gs[0, 1])
@@ -59,11 +59,11 @@ for x_pos in [-0.32, 0.0, 0.32]:
                   arrowprops=dict(arrowstyle="-|>", color='#c0392b', lw=1.9, ls=':', mutation_scale=12))
 
 ax_a.text(0.45, -1.05, "Downwash $\\mathbf{w}_{\\mathrm{down}}$\n($v_{\\mathrm{ind}}=4.5$ m/s)",
-          color='#c0392b', fontsize=9.4, fontweight='bold', ha='left',
+          color='#c0392b', fontsize=12.0, fontweight='bold', ha='left',
           bbox=dict(boxstyle="round,pad=0.20", fc="#fdfefe", ec="#e74c3c", lw=1.0, alpha=0.94))
 draw_drone(ax_a, 0, 0, tilt_deg=0.0, scale=0.9)
 ax_a.text(0.0, 0.28, "Lead UAV $j$", ha='center', va='bottom',
-          fontsize=10.0, fontweight='bold', color='#1a252f',
+          fontsize=12.8, fontweight='bold', color='#1a252f',
           bbox=dict(boxstyle="round,pad=0.22", fc="#fdfefe", ec="#2c3e50", lw=1.1, alpha=0.95))
 
 ax_a.set_xlim(-2.05, 2.05)
@@ -71,7 +71,7 @@ ax_a.set_ylim(-2.05, 1.85)
 ax_a.set_xlabel(r"Lateral Offset $\Delta x_{ij}$ (m)")
 ax_a.set_ylabel(r"Vertical Offset $\Delta z_{ij}$ (m)")
 ax_a.grid(True, linestyle='--', alpha=0.45)
-ax_a.legend(loc='upper right', framealpha=0.95, fontsize=8.8)
+ax_a.legend(loc='upper right', framealpha=0.95, fontsize=11.3)
 ax_a.set_aspect('equal')
 
 # Panel (b): Dynamic Tilt-Aware Wake Deflection
@@ -99,13 +99,13 @@ ax_b.annotate('', xy=(n_wake_x, n_wake_z), xytext=(0, 0),
 
 arc = Arc((0, 0), 1.4, 1.4, angle=0, theta1=270 - theta_wake_deg, theta2=270, color='#d35400', lw=1.9)
 ax_b.add_patch(arc)
-ax_b.text(-0.35, -0.78, rf"$\theta={theta_wake_deg:.1f}^\circ$", color='#ba4a00', fontweight='bold', fontsize=9.8, ha='center',
+ax_b.text(-0.35, -0.78, rf"$\theta={theta_wake_deg:.1f}^\circ$", color='#ba4a00', fontweight='bold', fontsize=12.5, ha='center',
           bbox=dict(boxstyle="round,pad=0.20", fc="#fdf2e9", ec="#e67e22", lw=1.0, alpha=0.96))
 
 draw_drone(ax_b, 0, 0, tilt_deg=-12.0, scale=0.9)
 ax_b.annotate('', xy=(1.45, 0.0), xytext=(0.2, 0.0), arrowprops=dict(arrowstyle="-|>", color='#2980b9', lw=2.5, mutation_scale=13))
-ax_b.text(0.85, 0.20, r"$\mathbf{v}_j=3.5$ m/s", color='#1f618d', fontweight='bold', fontsize=10.0, ha='center')
-ax_b.text(-1.35, -0.22, "Wake Axis\n$\\mathbf{n}_{\\mathrm{wake}}$", color='#d35400', fontweight='bold', fontsize=9.8, ha='center',
+ax_b.text(0.85, 0.20, r"$\mathbf{v}_j=3.5$ m/s", color='#1f618d', fontweight='bold', fontsize=12.8, ha='center')
+ax_b.text(-1.35, -0.22, "Wake Axis\n$\\mathbf{n}_{\\mathrm{wake}}$", color='#d35400', fontweight='bold', fontsize=12.5, ha='center',
           bbox=dict(boxstyle="round,pad=0.22", fc="#fdf2e9", ec="#d35400", lw=1.0, alpha=0.95))
 
 ax_b.set_xlim(-2.05, 2.05)
@@ -113,7 +113,7 @@ ax_b.set_ylim(-2.05, 1.85)
 ax_b.set_xlabel(r"Lateral Offset $\Delta x_{ij}$ (m)")
 ax_b.set_ylabel(r"Vertical Offset $\Delta z_{ij}$ (m)")
 ax_b.grid(True, linestyle='--', alpha=0.45)
-ax_b.legend(loc='upper right', framealpha=0.95, fontsize=8.8)
+ax_b.legend(loc='upper right', framealpha=0.95, fontsize=11.3)
 ax_b.set_aspect('equal')
 
 # Panel (c): Wake Deflection Angle vs Flight Speed
@@ -131,9 +131,9 @@ ax_c.axvline(3.5, color='#27ae60', ls=':', lw=1.9)
 ax_c.axhline(theta_wake_deg, color='#27ae60', ls=':', lw=1.9)
 ax_c.plot(3.5, theta_wake_deg, 'o', color='#27ae60', markersize=9, zorder=6)
 ax_c.annotate(rf"Speed: $3.5$ m/s" "\n" rf"$\theta={theta_wake_deg:.1f}^\circ$",
-              xy=(3.5, theta_wake_deg), xytext=(4.2, 24.0),
+              xy=(3.5, theta_wake_deg), xytext=(0.4, 43.0),
               arrowprops=dict(arrowstyle="->", color='#27ae60', lw=1.7),
-              fontsize=9.8, fontweight='bold', color='#1e8449',
+              fontsize=12.0, fontweight='bold', color='#1e8449',
               bbox=dict(boxstyle="round,pad=0.24", fc="#eafaf1", ec="#27ae60", lw=1.1, alpha=0.96))
 
 ax_c.set_xlabel(r"Horizontal Speed $\|\mathbf{v}_h\|$ (m/s)")
@@ -141,10 +141,10 @@ ax_c.set_ylabel(r"Deflection Angle $\theta_{\mathrm{wake}}$ (deg)")
 ax_c.set_xlim(0, 8.0)
 ax_c.set_ylim(0, 58)
 ax_c.grid(True, linestyle='--', alpha=0.45)
-ax_c.legend(loc='lower right', framealpha=0.95, fontsize=8.8)
+ax_c.legend(loc='lower right', framealpha=0.95, fontsize=11.3)
 
 # Panel (d): Barrier Margin h_ij along Trailing Path
-ax_d.set_title(r"Barrier $h_{ij}$ Along Wake ($\Delta z = -1.2$ m)", pad=8, fontweight='bold')
+ax_d.set_title(r"Barrier $h_{ij}$ ($\Delta z = -1.2$ m)", pad=8, fontweight='bold')
 x_eval = np.linspace(-2.5, 2.0, 250)
 z_eval = -1.2
 h_iso = (x_eval**2 + z_eval**2) - r_safe**2
@@ -158,7 +158,7 @@ ax_d.plot(x_eval, h_static, label='Static Ellipsoid', color='#c0392b', lw=2.2, l
 ax_d.plot(x_eval, h_dynamic, label=r'Dynamic $\mathbf{E}_j(\mathbf{v}_j)$', color='#27ae60', lw=2.6)
 ax_d.axhline(0.0, color='black', lw=1.5, ls='-', label='Safe Limit ($h_{ij}=0$)')
 ax_d.fill_between(x_eval, -1.2, 0.0, color='#e74c3c', alpha=0.10)
-ax_d.text(-2.35, -0.72, "UNSAFE ($h_{ij}<0$)", color='#c0392b', fontweight='bold', fontsize=9.8)
+ax_d.text(-2.35, -0.72, "UNSAFE ($h_{ij}<0$)", color='#c0392b', fontweight='bold', fontsize=12.5)
 
 hazard_mask = (h_dynamic < h_static) & (x_eval < 0.2)
 ax_d.fill_between(x_eval, h_static, h_dynamic, where=hazard_mask,
@@ -167,7 +167,7 @@ ax_d.fill_between(x_eval, h_static, h_dynamic, where=hazard_mask,
 ax_d.annotate("Critical Wake Deficit\nStatic $>0$ | Dynamic $<0$",
               xy=(-0.55, -0.05), xytext=(-2.35, 2.05),
               arrowprops=dict(arrowstyle="->", color='#d35400', lw=1.8),
-              fontsize=9.4, fontweight='bold', color='#ba4a00',
+              fontsize=12.0, fontweight='bold', color='#ba4a00',
               bbox=dict(boxstyle="round,pad=0.24", fc="#fdf2e9", ec="#e67e22", lw=1.1, alpha=0.96))
 
 ax_d.set_xlabel(r"Relative Offset $\Delta x_{ij}$ (m)")
@@ -175,14 +175,14 @@ ax_d.set_ylabel(r"Barrier Value $h_{ij}$")
 ax_d.set_xlim(-2.5, 2.0)
 ax_d.set_ylim(-1.2, 5.1)
 ax_d.grid(True, linestyle='--', alpha=0.45)
-ax_d.legend(loc='upper right', framealpha=0.95, fontsize=8.8)
+ax_d.legend(loc='upper right', framealpha=0.95, fontsize=11.3)
 
-ax_a.text(0.5, -0.25, "(a) Hover: Static Wake.", transform=ax_a.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
-ax_b.text(0.5, -0.25, "(b) Forward Flight Wake.", transform=ax_b.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
-ax_c.text(0.5, -0.27, "(c) Deflection vs. Speed.", transform=ax_c.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
-ax_d.text(0.5, -0.27, "(d) Barrier Margin Along Wake.", transform=ax_d.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
+ax_a.text(0.5, -0.30, "(a) Hover: Static Wake.", transform=ax_a.transAxes, ha='center', va='top', fontsize=17.5, fontweight='bold')
+ax_b.text(0.5, -0.30, "(b) Forward Flight Wake.", transform=ax_b.transAxes, ha='center', va='top', fontsize=17.5, fontweight='bold')
+ax_c.text(0.5, -0.30, "(c) Deflection vs. Speed.", transform=ax_c.transAxes, ha='center', va='top', fontsize=17.5, fontweight='bold')
+ax_d.text(0.5, -0.30, "(d) Barrier Margin Along Wake.", transform=ax_d.transAxes, ha='center', va='top', fontsize=17.5, fontweight='bold')
 
-fig.subplots_adjust(top=0.94, bottom=0.12, left=0.08, right=0.98, hspace=0.52, wspace=0.28)
+fig.subplots_adjust(top=0.94, bottom=0.14, left=0.095, right=0.98, hspace=0.60, wspace=0.30)
 for out_path in [
     "/media/jarvis/01DB55B559EC9500/Drones/figures/figure5_wake_deflection_geometry.pdf",
     "/media/jarvis/01DB55B559EC9500/Drones/manuscript/figures/figure5_wake_deflection_geometry.pdf",

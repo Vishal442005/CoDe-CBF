@@ -12,12 +12,12 @@ from src.simulation.data_loader import RealAerodynamicDataLoader
 
 plt.rcParams.update({
     'font.family': 'sans-serif',
-    'font.size': 13.5,
-    'axes.labelsize': 14.5,
-    'axes.titlesize': 14.5,
-    'xtick.labelsize': 11.8,
-    'ytick.labelsize': 12.0,
-    'legend.fontsize': 9.8,
+    'font.size': 16.5,
+    'axes.labelsize': 18.0,
+    'axes.titlesize': 18.5,
+    'xtick.labelsize': 15.5,
+    'ytick.labelsize': 15.5,
+    'legend.fontsize': 12.5,
     'mathtext.fontset': 'dejavusans'
 })
 
@@ -50,7 +50,7 @@ def draw_drone(ax, x, y, tilt_deg=0.0, scale=1.0, body_color='#2c3e50', arm_colo
 # PART 1: Figure 4: Multi-UAV Trajectory Profiles
 # =============================================================================
 fig_traj = plt.figure(figsize=(11.4, 5.0), dpi=300)
-gs_traj = gridspec.GridSpec(1, 2, width_ratios=[1.0, 1.12], wspace=0.25)
+gs_traj = gridspec.GridSpec(1, 2, width_ratios=[1.0, 1.12], wspace=0.30)
 ax_t1 = fig_traj.add_subplot(gs_traj[0, 0])
 ax_t2 = fig_traj.add_subplot(gs_traj[0, 1])
 
@@ -87,7 +87,7 @@ for idx, (a_id, agent) in enumerate(sim2.agents.items()):
 ax_t1.annotate(f"Central Vortex\n$d_{{\\min}} = {res2['min_distance_m']:.2f}\\,\\mathrm{{m}} > r_{{\\mathrm{{safe}}}}$",
                xy=(0.0, 0.0), xytext=(0.65, -2.65),
                arrowprops=dict(arrowstyle="->", color='#2c3e50', lw=1.7),
-               fontsize=9.4, fontweight='bold', color='#1a252f',
+               fontsize=12.0, fontweight='bold', color='#1a252f',
                bbox=dict(boxstyle="round,pad=0.26", fc="#eafaf1", ec="#27ae60", lw=1.2, alpha=0.96))
 
 all_pts2 = np.vstack([np.array(ag.pos_history)[:, :2] for ag in sim2.agents.values()])
@@ -99,7 +99,7 @@ ax_t1.set_xlim(min(-3.8, x2_min), max(3.8, x2_max))
 ax_t1.set_ylim(min(-3.8, y2_min), max(3.8, y2_max))
 ax_t1.set_aspect('equal')
 ax_t1.grid(True, linestyle='--', alpha=0.45)
-ax_t1.legend(loc="lower left", framealpha=0.95, fontsize=8.4)
+ax_t1.legend(loc="lower left", framealpha=0.95, fontsize=10.8)
 
 # Scenario 3: Vertical Stacked Crossing (Side-view Y-Z)
 cfg3 = ScenarioGenerator.get_scenario(3, seed=15)
@@ -145,14 +145,14 @@ min_zc_idx = int(np.argmin(np.abs(p2_c[:, 1] - 0.5)))
 ax_t2.annotate(f"CoDe-CBF Safe\n($d_{{\\min}}={res3_c['min_distance_m']:.2f}$ m, {res3_c['mean_completion_time_s']:.2f} s)",
                xy=(p2_c[min_zc_idx, 1], p2_c[min_zc_idx, 2]), xytext=(-3.6, 0.70),
                arrowprops=dict(arrowstyle="->", color='#27ae60', lw=1.7),
-               fontsize=9.0, fontweight='bold', color='#1e8449',
+               fontsize=11.5, fontweight='bold', color='#1e8449',
                bbox=dict(boxstyle="round,pad=0.22", fc="#eafaf1", ec="#27ae60", lw=1.1, alpha=0.96), zorder=10)
 
 min_zn_idx = int(np.argmin(p2_n[:, 2]))
 ax_t2.annotate(f"Nominal Wake Drop\n$-4.24\\,\\mathrm{{m/s^2}}$ Shock",
                xy=(p2_n[min_zn_idx, 1], p2_n[min_zn_idx, 2]), xytext=(0.6, 0.68),
                arrowprops=dict(arrowstyle="->", color='#c0392b', lw=1.7),
-               fontsize=9.0, fontweight='bold', color='#922b21',
+               fontsize=11.5, fontweight='bold', color='#922b21',
                bbox=dict(boxstyle="round,pad=0.22", fc="#fdedec", ec="#e74c3c", lw=1.1, alpha=0.96), zorder=10)
 
 ax_t2.set_xlabel("Streamwise Direction $y$ (m)")
@@ -160,12 +160,12 @@ ax_t2.set_ylabel("Altitude $z$ (m)")
 ax_t2.set_xlim(-4.2, 4.6)
 ax_t2.set_ylim(0.45, 3.15)
 ax_t2.grid(True, linestyle='--', alpha=0.45)
-ax_t2.legend(loc="upper right", framealpha=0.95, fontsize=8.3)
+ax_t2.legend(loc="upper right", framealpha=0.95, fontsize=10.6)
 
-ax_t1.text(0.5, -0.25, "(a) 4-UAV Circle Swap.", transform=ax_t1.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
-ax_t2.text(0.5, -0.25, "(b) Stacked Wake Evasion.", transform=ax_t2.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
+ax_t1.text(0.5, -0.30, "(a) 4-UAV Circle Swap.", transform=ax_t1.transAxes, ha='center', va='top', fontsize=17.5, fontweight='bold')
+ax_t2.text(0.5, -0.30, "(b) Stacked Wake Evasion.", transform=ax_t2.transAxes, ha='center', va='top', fontsize=17.5, fontweight='bold')
 
-fig_traj.subplots_adjust(top=0.90, bottom=0.22, left=0.075, right=0.98, wspace=0.26)
+fig_traj.subplots_adjust(top=0.90, bottom=0.25, left=0.095, right=0.97, wspace=0.30)
 for fig4_path in [
     "/media/jarvis/01DB55B559EC9500/Drones/figures/figure4_multi_uav_trajectory_profiles.pdf",
     "/media/jarvis/01DB55B559EC9500/Drones/manuscript/figures/figure4_multi_uav_trajectory_profiles.pdf",
@@ -178,7 +178,7 @@ print("Generated upgraded Figure 4!")
 # PART 2: Figure 3: Tier-A 1,000-Seed Benchmark Comparison (5 Controllers)
 # =============================================================================
 fig_bm = plt.figure(figsize=(11.8, 8.3), dpi=300)
-gs_bm = gridspec.GridSpec(2, 2, height_ratios=[1.0, 1.0], hspace=0.54, wspace=0.28)
+gs_bm = gridspec.GridSpec(2, 2, height_ratios=[1.0, 1.0], hspace=0.60, wspace=0.30)
 ax_b1 = fig_bm.add_subplot(gs_bm[0, 0])
 ax_b2 = fig_bm.add_subplot(gs_bm[0, 1])
 ax_b3 = fig_bm.add_subplot(gs_bm[1, 0])
@@ -193,44 +193,44 @@ hatches = ['', '//', '..', '\\\\', 'xx']
 coll_pcts = [df[df["controller"] == c]["collision_occurred"].mean() * 100.0 for c in controllers]
 bars1 = ax_b1.bar(labels, coll_pcts, color=colors, alpha=0.88, edgecolor='#1a252f', lw=1.2, hatch=hatches)
 ax_b1.set_ylabel("Runs with Breach (%)")
-ax_b1.set_title(r"Near-Collision Frequency ($d_{\min} < r_{\mathrm{safe}}$)", pad=8, fontweight='bold')
+ax_b1.set_title(r"Breach Frequency ($d_{\min} < r_{\mathrm{safe}}$)", pad=8, fontweight='bold', fontsize=16.0)
 ax_b1.grid(True, linestyle='--', alpha=0.45)
 ax_b1.set_ylim(0, max(coll_pcts) * 1.24)
 for bar in bars1:
     yv = bar.get_height()
     ax_b1.text(bar.get_x() + bar.get_width() / 2.0, yv + 1.1, f"{yv:.1f}%", ha='center', va='bottom',
-               fontweight='bold', fontsize=9.2,
+               fontweight='bold', fontsize=11.8,
                bbox=dict(boxstyle="round,pad=0.14", fc="#fdfefe", ec="#bdc3c7", lw=0.8, alpha=0.92))
 
 ax_b1.annotate("9x Safer than\nOffline Conf.",
                xy=(0.0, coll_pcts[0] + 6.5), xytext=(1.25, 34.0),
                ha='center', arrowprops=dict(arrowstyle="->", color='#27ae60', lw=1.7),
-               fontsize=9.0, fontweight='bold', color='#1e8449',
+               fontsize=11.5, fontweight='bold', color='#1e8449',
                bbox=dict(boxstyle="round,pad=0.22", fc="#eafaf1", ec="#27ae60", lw=1.1, alpha=0.96))
 
 # Panel (b): Mean Control Effort Across 1,000 Seeds
 eff_means = [df[df["controller"] == c]["control_effort"].mean() for c in controllers]
 bars2 = ax_b2.bar(labels, eff_means, color=colors, alpha=0.88, edgecolor='#1a252f', lw=1.2, hatch=hatches)
 ax_b2.set_ylabel(r"Control Effort $\mathbb{E}[\|\mathbf{u}_i\|^2]$")
-ax_b2.set_title(r"Actuator Control Effort (Tier-A 1,000 Runs)", pad=8, fontweight='bold')
+ax_b2.set_title(r"Control Effort (Tier-A 1,000)", pad=8, fontweight='bold', fontsize=16.0)
 ax_b2.grid(True, linestyle='--', alpha=0.45)
-ax_b2.set_ylim(0, max(eff_means) * 1.36)
+ax_b2.set_ylim(0, max(eff_means) * 1.48)
 for bar in bars2:
     yv = bar.get_height()
     ax_b2.text(bar.get_x() + bar.get_width() / 2.0, yv + 0.35, f"{yv:.2f}", ha='center', va='bottom',
-               fontweight='bold', fontsize=9.2,
+               fontweight='bold', fontsize=11.8,
                bbox=dict(boxstyle="round,pad=0.14", fc="#fdfefe", ec="#bdc3c7", lw=0.8, alpha=0.92))
 
 ax_b2.annotate(f"Lowest Control\nEnergy ({eff_means[0]:.2f})",
                xy=(0.0, eff_means[0] + 2.3), xytext=(1.65, 19.3),
                ha='center', arrowprops=dict(arrowstyle="->", color='#27ae60', lw=1.7),
-               fontsize=9.0, fontweight='bold', color='#1e8449',
+               fontsize=11.5, fontweight='bold', color='#1e8449',
                bbox=dict(boxstyle="round,pad=0.22", fc="#eafaf1", ec="#27ae60", lw=1.1, alpha=0.96))
 
 # Panel (c): Mean Pairwise Min Separation by Scenario
 sc_indices = np.arange(1, 6)
 bar_width = 0.155
-sc_labels = ["1:Head", "2:Swap", "3:Wake", "4:Canyon", "5:Swarm"]
+sc_labels = ["1:Head", "2:Swap", "3:Wake", "4:Cany.", "5:Swrm"]
 leg_short = ["CoDe-CBF", "Offline", "Offline-WC", "RaCBF", "Nominal"]
 for i, (c, col, lbl_s, ht) in enumerate(zip(controllers, colors, leg_short, hatches)):
     c_df = df[df["controller"] == c]
@@ -248,7 +248,7 @@ ax_b3.set_xticklabels(sc_labels)
 ax_b3.set_xlim(0.4, 5.6)
 ax_b3.set_ylim(0, 1.75)
 ax_b3.grid(True, linestyle='--', alpha=0.45)
-ax_b3.legend(loc="upper right", framealpha=0.95, fontsize=7.8, ncol=3, columnspacing=0.6)
+ax_b3.legend(loc="upper right", framealpha=0.95, fontsize=10.0, ncol=3, columnspacing=0.6)
 
 # Panel (d): Edge QP Solve Latency
 solve_means = [df[df["controller"] == c]["solve_time_ms"].mean() for c in controllers]
@@ -256,28 +256,28 @@ solve_stds = [df[df["controller"] == c]["solve_time_ms"].std() for c in controll
 bars4 = ax_b4.bar(labels, solve_means, yerr=solve_stds, color=colors, alpha=0.88, edgecolor='#1a252f',
                   lw=1.2, hatch=hatches, capsize=4)
 ax_b4.set_ylabel("Solve Latency (ms)")
-ax_b4.set_title(r"Edge QP Compute Latency (< 0.25 ms)", pad=8, fontweight='bold')
+ax_b4.set_title(r"QP Compute Latency (< 0.25 ms)", pad=8, fontweight='bold', fontsize=16.0)
 ax_b4.grid(True, linestyle='--', alpha=0.45)
 ax_b4.set_ylim(0, max(solve_means) * 2.15)
 
 headroom = 20.0 / max(1e-6, solve_means[0])
 ax_b4.text(0.97, 0.94, f"Tick Budget: 20 ms (50 Hz)\n{headroom:.0f}x Headroom",
            transform=ax_b4.transAxes, ha='right', va='top',
-           fontsize=8.8, fontweight='bold', color='#5b2c6f',
+           fontsize=11.3, fontweight='bold', color='#5b2c6f',
            bbox=dict(boxstyle="round,pad=0.22", fc='#f5eef8', ec='#8e44ad', lw=1.1))
 
 for bar, std in zip(bars4, solve_stds):
     yv = bar.get_height() + std
     ax_b4.text(bar.get_x() + bar.get_width() / 2.0, yv + 0.015, f"{bar.get_height():.3f}",
-               ha='center', va='bottom', fontweight='bold', fontsize=8.8,
+               ha='center', va='bottom', fontweight='bold', fontsize=11.3,
                bbox=dict(boxstyle="round,pad=0.14", fc="#fdfefe", ec="#bdc3c7", lw=0.8, alpha=0.92))
 
-ax_b1.text(0.5, -0.27, "(a) Breach Frequency.", transform=ax_b1.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
-ax_b2.text(0.5, -0.27, "(b) Control Effort.", transform=ax_b2.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
-ax_b3.text(0.5, -0.27, "(c) Min Separation.", transform=ax_b3.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
-ax_b4.text(0.5, -0.27, "(d) QP Solve Latency.", transform=ax_b4.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
+ax_b1.text(0.5, -0.30, "(a) Breach Frequency.", transform=ax_b1.transAxes, ha='center', va='top', fontsize=17.5, fontweight='bold')
+ax_b2.text(0.5, -0.30, "(b) Control Effort.", transform=ax_b2.transAxes, ha='center', va='top', fontsize=17.5, fontweight='bold')
+ax_b3.text(0.5, -0.30, "(c) Min Separation.", transform=ax_b3.transAxes, ha='center', va='top', fontsize=17.5, fontweight='bold')
+ax_b4.text(0.5, -0.30, "(d) QP Solve Latency.", transform=ax_b4.transAxes, ha='center', va='top', fontsize=17.5, fontweight='bold')
 
-fig_bm.subplots_adjust(top=0.93, bottom=0.12, left=0.08, right=0.98, hspace=0.54, wspace=0.28)
+fig_bm.subplots_adjust(top=0.93, bottom=0.14, left=0.095, right=0.98, hspace=0.60, wspace=0.30)
 for fig3_path in [
     "/media/jarvis/01DB55B559EC9500/Drones/figures/figure3_tier_a_1000_seed_benchmark_comparison.pdf",
     "/media/jarvis/01DB55B559EC9500/Drones/manuscript/figures/figure3_tier_a_1000_seed_benchmark_comparison.pdf",

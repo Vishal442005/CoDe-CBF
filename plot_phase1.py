@@ -11,19 +11,19 @@ from matplotlib.patches import Ellipse
 
 plt.rcParams.update({
     'font.family': 'sans-serif',
-    'font.size': 13.5,
-    'axes.labelsize': 14.5,
-    'axes.titlesize': 14.5,
-    'xtick.labelsize': 12.0,
-    'ytick.labelsize': 12.0,
-    'legend.fontsize': 10.2,
+    'font.size': 16.5,
+    'axes.labelsize': 18.0,
+    'axes.titlesize': 18.5,
+    'xtick.labelsize': 15.5,
+    'ytick.labelsize': 15.5,
+    'legend.fontsize': 12.5,
     'mathtext.fontset': 'dejavusans'
 })
 
 loader = RealAerodynamicDataLoader("/media/jarvis/01DB55B559EC9500/Drones/data")
 
 fig = plt.figure(figsize=(11.6, 8.2), dpi=300)
-gs = gridspec.GridSpec(2, 2, height_ratios=[1.0, 1.0], hspace=0.52, wspace=0.28)
+gs = gridspec.GridSpec(2, 2, height_ratios=[1.0, 1.0], hspace=0.60, wspace=0.30)
 
 ax_a = fig.add_subplot(gs[0, 0])
 ax_b = fig.add_subplot(gs[0, 1])
@@ -55,19 +55,19 @@ v_peak = v_wind[387]
 speed_peak = v_horiz[387]
 ax_a.plot(t_peak, v_peak, 'o', color='#c0392b', markersize=8, zorder=6)
 ax_a.annotate(f'Peak Gust: {v_peak:.2f} m/s\n($I_u = 22.8\%$)',
-              xy=(t_peak, v_peak), xytext=(3.6, 5.4),
+              xy=(t_peak, v_peak), xytext=(3.6, 4.5),
               arrowprops=dict(arrowstyle="->", color='#c0392b', lw=1.7),
-              fontsize=9.8, fontweight='bold', color='#922b21',
+              fontsize=12.0, fontweight='bold', color='#922b21',
               bbox=dict(boxstyle="round,pad=0.24", fc="#fdedec", ec="#e74c3c", lw=1.2, alpha=0.96))
 
 ax_a.axhline(0, color='gray', lw=0.9, ls=':')
 ax_a.set_xlabel("Flight Time (s)")
 ax_a.set_ylabel("Wind Velocity (m/s)")
 ax_a.set_title(r"3D Sonic Anemometer Wind (NREL)", pad=9, fontweight='bold')
-ax_a.set_ylim(-6.8, 11.4)
+ax_a.set_ylim(-6.8, 14.5)
 ax_a.set_xlim(0, 10.0)
 ax_a.grid(True, linestyle='--', alpha=0.45)
-ax_a.legend(loc="upper left", bbox_to_anchor=(0.01, 0.99), framealpha=0.95, fontsize=8.6, ncol=3, columnspacing=0.8, handlelength=1.4)
+ax_a.legend(loc="upper left", bbox_to_anchor=(0.01, 0.99), framealpha=0.95, fontsize=11.0, ncol=3, columnspacing=0.8, handlelength=1.4)
 
 # -----------------------------------------------------------------------------
 # Panel (b): Non-Gaussian Empirical Wind Distribution
@@ -90,7 +90,7 @@ ax_b.text(0.03, 0.95,
           rf"$\mu={mu:.2f},\,v_{{\max}}={np.max(w_speeds):.2f}$" "\n"
           rf"$\kappa={kurt:.2f},\,\gamma_1={skew:.2f}$",
           transform=ax_b.transAxes, verticalalignment='top',
-          fontsize=9.6, fontweight='bold', color='#1a252f',
+          fontsize=12.3, fontweight='bold', color='#1a252f',
           bbox=dict(boxstyle="round,pad=0.28", fc="#f8f9f9", ec="#7f8c8d", lw=1.2, alpha=0.95))
 
 ax_b.set_xlabel("Horizontal Wind Speed (m/s)")
@@ -99,7 +99,7 @@ ax_b.set_title(r"Non-Gaussian Wind Distribution", pad=9, fontweight='bold')
 ax_b.set_xlim(0.5, 8.5)
 ax_b.set_ylim(0, 0.48)
 ax_b.grid(True, linestyle='--', alpha=0.45)
-ax_b.legend(loc="upper right", framealpha=0.95, fontsize=9.2, handlelength=1.6)
+ax_b.legend(loc="upper right", framealpha=0.95, fontsize=11.8, handlelength=1.6)
 
 # -----------------------------------------------------------------------------
 # Panel (c): Downwash Wake Deficit Field
@@ -117,11 +117,11 @@ for i in range(len(z_vals)):
 A_dz_clipped = np.clip(A_dz, -6.5, 0.0)
 c = ax_c.contourf(R, Z, A_dz_clipped, levels=28, cmap="magma_r")
 cbar = fig.colorbar(c, ax=ax_c, pad=0.025)
-cbar.set_label(r'$a_{dz}$ ($\mathrm{m/s^2}$)', fontsize=11.8)
+cbar.set_label(r'$a_{dz}$ ($\mathrm{m/s^2}$)', fontsize=15.1)
 cbar.ax.tick_params(labelsize=10.0)
 
 cs = ax_c.contour(R, Z, A_dz_clipped, levels=[-4.24, -3.0, -2.0, -1.0], colors='white', alpha=0.65, linewidths=1.1)
-ax_c.clabel(cs, inline=True, fontsize=8.8, fmt=r'$%.1f$')
+ax_c.clabel(cs, inline=True, fontsize=11.3, fmt=r'$%.1f$')
 
 r_q = np.linspace(0.12, 1.45, 7)
 z_q = np.linspace(0.6, 3.0, 6)
@@ -141,7 +141,7 @@ ax_c.plot([-0.22, 0.22], [3.4, 3.4], color='#34495e', lw=2.8, zorder=7)
 for rx in [-0.22, 0.22]:
     ax_c.add_patch(Ellipse((rx, 3.4), 0.16, 0.05, facecolor='#e74c3c', edgecolor='#922b21', lw=1.1, alpha=0.85, zorder=8))
 
-ax_c.text(0.32, 3.38, "Holybro x500 ($1.48$ kg)", color='#fdfefe', fontsize=9.6, fontweight='bold', va='center',
+ax_c.text(0.32, 3.38, "Holybro x500 ($1.48$ kg)", color='#fdfefe', fontsize=12.3, fontweight='bold', va='center',
           bbox=dict(boxstyle="round,pad=0.22", fc="#2c3e50", ec="#1a252f", lw=1.0, alpha=0.92))
 
 ax_c.axvline(1.5, color='#e74c3c', linestyle='--', lw=2.2, label="Wake Cutoff (1.5 m)")
@@ -150,7 +150,7 @@ ax_c.plot(0.0, 0.8, marker='*', color='#f1c40f', markersize=13, zorder=9, marker
 ax_c.annotate("Shock: $-4.24\\,\\mathrm{m/s^2}$\n(@ $r_{\\mathrm{safe}}=0.8$ m)",
               xy=(0.0, 0.8), xytext=(0.35, 1.18),
               arrowprops=dict(arrowstyle="->", color='#f1c40f', lw=1.8),
-              fontsize=9.6, fontweight='bold', color='#7d6608',
+              fontsize=12.3, fontweight='bold', color='#7d6608',
               bbox=dict(boxstyle="round,pad=0.24", fc="#fef9e7", ec="#f1c40f", lw=1.2, alpha=0.96))
 
 ax_c.set_xlabel("Lateral Offset $r$ (m)")
@@ -159,7 +159,7 @@ ax_c.set_title(r"Downwash Deficit Field", pad=9, fontweight='bold')
 ax_c.set_xlim(-0.05, 1.85)
 ax_c.set_ylim(0.4, 3.65)
 ax_c.grid(True, linestyle='--', alpha=0.35)
-ax_c.legend(loc="center right", framealpha=0.95, fontsize=9.2)
+ax_c.legend(loc="center right", framealpha=0.95, fontsize=11.8)
 
 # -----------------------------------------------------------------------------
 # Panel (d): Real ROS 2 DDS Age-of-Information (AoI) Trace
@@ -192,31 +192,31 @@ max_idx = int(np.argmax(aoi_ms))
 ax_d.annotate(f"Loss Burst\n5 Dropped ({aoi_ms[max_idx]:.0f} ms)",
               xy=(max_idx, aoi_ms[max_idx]), xytext=(72, 68),
               arrowprops=dict(arrowstyle="->", color='#d35400', lw=1.8),
-              fontsize=9.6, fontweight='bold', color='#ba4a00',
+              fontsize=12.3, fontweight='bold', color='#ba4a00',
               bbox=dict(boxstyle="round,pad=0.24", fc="#fdf2e9", ec="#e67e22", lw=1.2, alpha=0.96))
 
 drop_rate = np.mean(drops) * 100
 mean_aoi = np.mean(aoi_ms)
-ax_d.text(0.03, 0.95,
-          f"ROS 2 FastDDS QoS:\nMean: {mean_aoi:.1f} ms | Drop: {drop_rate:.1f}%",
+ax_d.text(0.03, 0.96,
+          f"FastDDS QoS:\n{mean_aoi:.1f} ms | {drop_rate:.1f}% Drop",
           transform=ax_d.transAxes, verticalalignment='top',
-          fontsize=9.4, fontweight='bold', color='#1a252f',
-          bbox=dict(boxstyle="round,pad=0.28", fc="#f8f9f9", ec="#7f8c8d", lw=1.2, alpha=0.95))
+          fontsize=11.0, fontweight='bold', color='#1a252f',
+          bbox=dict(boxstyle="round,pad=0.24", fc="#f8f9f9", ec="#7f8c8d", lw=1.2, alpha=0.95))
 
 ax_d.set_xlabel("Packet Sequence $k$")
 ax_d.set_ylabel("Age-of-Information (ms)")
 ax_d.set_title(r"ROS 2 DDS Packet Staleness", pad=9, fontweight='bold')
 ax_d.set_xlim(0, 250)
-ax_d.set_ylim(0, 148)
+ax_d.set_ylim(0, 178)
 ax_d.grid(True, linestyle='--', alpha=0.45)
-ax_d.legend(loc="upper right", framealpha=0.95, fontsize=9.8)
+ax_d.legend(loc="upper right", framealpha=0.95, fontsize=10.5)
 
-ax_a.text(0.5, -0.25, "(a) 3D Wind Turbulence.", transform=ax_a.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
-ax_b.text(0.5, -0.25, "(b) Wind Speed PDF.", transform=ax_b.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
-ax_c.text(0.5, -0.25, "(c) Rotor Wake Deficit.", transform=ax_c.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
-ax_d.text(0.5, -0.25, "(d) DDS Packet AoI.", transform=ax_d.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
+ax_a.text(0.5, -0.30, "(a) 3D Wind Turbulence.", transform=ax_a.transAxes, ha='center', va='top', fontsize=17.5, fontweight='bold')
+ax_b.text(0.5, -0.30, "(b) Wind Speed PDF.", transform=ax_b.transAxes, ha='center', va='top', fontsize=17.5, fontweight='bold')
+ax_c.text(0.5, -0.30, "(c) Rotor Wake Deficit.", transform=ax_c.transAxes, ha='center', va='top', fontsize=17.5, fontweight='bold')
+ax_d.text(0.5, -0.30, "(d) DDS Packet AoI.", transform=ax_d.transAxes, ha='center', va='top', fontsize=17.5, fontweight='bold')
 
-fig.subplots_adjust(top=0.93, bottom=0.12, left=0.08, right=0.97, hspace=0.52, wspace=0.28)
+fig.subplots_adjust(top=0.93, bottom=0.14, left=0.095, right=0.97, hspace=0.60, wspace=0.30)
 for out_path in [
     "/media/jarvis/01DB55B559EC9500/Drones/figures/phase1_real_wind_and_downwash_profiles.pdf",
     "/media/jarvis/01DB55B559EC9500/Drones/manuscript/figures/phase1_real_wind_and_downwash_profiles.pdf",

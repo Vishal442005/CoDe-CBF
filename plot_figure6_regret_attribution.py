@@ -15,12 +15,12 @@ from src.code_cbf.adaptive_conformal import AdaptiveConformalTracker
 
 plt.rcParams.update({
     'font.family': 'sans-serif',
-    'font.size': 13.5,
-    'axes.labelsize': 14.5,
-    'axes.titlesize': 14.5,
-    'xtick.labelsize': 12.5,
-    'ytick.labelsize': 12.5,
-    'legend.fontsize': 10.5,
+    'font.size': 16.5,
+    'axes.labelsize': 17.5,
+    'axes.titlesize': 18.0,
+    'xtick.labelsize': 15.0,
+    'ytick.labelsize': 15.0,
+    'legend.fontsize': 12.5,
     'mathtext.fontset': 'dejavusans'
 })
 
@@ -49,7 +49,7 @@ for step in range(T_steps):
         tr.update(raw_res, aoi, q_hat, dt=0.02)
 
 fig = plt.figure(figsize=(15.5, 5.2), dpi=300)
-gs = gridspec.GridSpec(1, 3, width_ratios=[1.15, 1.35, 1.05], wspace=0.28)
+gs = gridspec.GridSpec(1, 3, width_ratios=[1.15, 1.35, 1.05], wspace=0.30)
 ax_a = fig.add_subplot(gs[0, 0])
 ax_b = fig.add_subplot(gs[0, 1])
 ax_c = fig.add_subplot(gs[0, 2])
@@ -77,17 +77,17 @@ regret_box = FancyBboxPatch(
 ax_a.add_patch(regret_box)
 ax_a.text(0.61, 0.260, "Provable Sub-Linear Convergence",
           transform=ax_a.transAxes, va='center', ha='center',
-          fontsize=9.3, fontweight='bold', color='#145a32', zorder=5)
+          fontsize=11.9, fontweight='bold', color='#145a32', zorder=5)
 ax_a.text(0.61, 0.195, r"$\lim_{t \to \infty}\,(1/t)\,\mathcal{R}_t = 0$",
           transform=ax_a.transAxes, va='center', ha='center',
-          fontsize=9.3, fontweight='bold', color='#145a32', zorder=5)
+          fontsize=11.9, fontweight='bold', color='#145a32', zorder=5)
 
 ax_a.set_xlabel("Elapsed Flight Time (s)")
 ax_a.set_ylabel(r"Avg. Regret $\frac{1}{t}\sum (e_k - \alpha)$")
 ax_a.set_ylim(-0.18, 0.25)
 ax_a.set_xlim(0, 12.0)
 ax_a.grid(True, linestyle='--', alpha=0.45)
-ax_a.legend(loc='upper right', framealpha=0.95, fontsize=9.0)
+ax_a.legend(loc='upper right', framealpha=0.95, fontsize=11.5)
 
 # Panel (b): Dual-Rate Attribution & Margin Decomposition
 ax_b.set_title(r"Dual-Rate Margin: $\hat{q}_t = q_{\mathrm{phys}} + q_{\mathrm{net}}$", pad=10, fontweight='bold')
@@ -108,20 +108,20 @@ ax_b.axvspan(burst_start, burst_end, facecolor='#f1c40f', alpha=0.22, hatch='//'
 max_idx = 240 + int(np.argmax(q_net[240:331]))
 peak_pct = 100.0 * (q_net[max_idx] / max(1e-6, q_phys[max_idx]))
 ax_b.annotate(f"DDS Jamming Surge\n$q_{{\\mathrm{{net}}}}$ inflates +{peak_pct:.0f}%",
-              xy=(time_vec[max_idx], q_eff[max_idx]), xytext=(9.2, 2.32),
+              xy=(time_vec[max_idx], q_eff[max_idx]), xytext=(9.6, 2.38),
               ha='center', arrowprops=dict(arrowstyle="->", color='#b7950b', lw=1.8),
-              fontsize=9.2, fontweight='bold', color='#7d6608',
+              fontsize=11.5, fontweight='bold', color='#7d6608',
               bbox=dict(boxstyle="round,pad=0.22", fc="#fef9e7", ec="#f1c40f", lw=1.2, alpha=0.96))
 
 ax_b.set_xlabel("Elapsed Flight Time (s)")
 ax_b.set_ylabel(r"Safety Margin $\hat{q}_t$ ($\mathrm{m/s^2}$)")
-ax_b.set_ylim(0, 3.05)
+ax_b.set_ylim(0, 3.25)
 ax_b.set_xlim(0, 12.0)
 ax_b.grid(True, linestyle='--', alpha=0.45)
-ax_b.legend(loc='upper left', framealpha=0.95, fontsize=8.2)
+ax_b.legend(loc='upper left', framealpha=0.95, fontsize=10.5)
 
 # Panel (c): Coverage Calibration Across Targets
-ax_c.set_title(r"Empirical Coverage Calibration", pad=10, fontweight='bold')
+ax_c.set_title(r"Empirical Coverage", pad=10, fontweight='bold')
 target_alphas = np.array([0.01, 0.05, 0.10])
 target_coverages = 1.0 - target_alphas
 empirical_coverages = np.array([
@@ -141,7 +141,7 @@ ax_c.scatter(target_coverages, [0.81, 0.81, 0.81], marker='^', color='#c0392b', 
 offsets = [(-0.025, 0.016), (-0.010, -0.026), (-0.028, -0.024)]
 for (x, y), (dx, dy) in zip(zip(target_coverages, empirical_coverages), offsets):
     ax_c.annotate(f"{y*100:.1f}%", xy=(x, y), xytext=(x + dx, y + dy),
-                  fontsize=9.6, fontweight='bold', color='#1e8449',
+                  fontsize=12.3, fontweight='bold', color='#1e8449',
                   bbox=dict(boxstyle="round,pad=0.18", fc="#fdfefe", ec="#27ae60", lw=0.9, alpha=0.94))
 
 ax_c.set_xlabel(r"Target Coverage Budget $1 - \alpha$")
@@ -149,13 +149,13 @@ ax_c.set_ylabel(r"Empirical Coverage $1 - \bar{e}_T$")
 ax_c.set_xlim(0.87, 1.01)
 ax_c.set_ylim(0.74, 1.03)
 ax_c.grid(True, linestyle='--', alpha=0.45)
-ax_c.legend(loc='lower right', framealpha=0.95, fontsize=9.8)
+ax_c.legend(loc='lower right', framealpha=0.95, fontsize=12.5)
 
-ax_a.text(0.5, -0.25, "(a) Regret Convergence.", transform=ax_a.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
-ax_b.text(0.5, -0.25, "(b) Dual-Rate Attribution.", transform=ax_b.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
-ax_c.text(0.5, -0.25, "(c) Coverage Calibration.", transform=ax_c.transAxes, ha='center', va='top', fontsize=13.5, fontweight='bold')
+ax_a.text(0.5, -0.28, "(a) Regret Convergence.", transform=ax_a.transAxes, ha='center', va='top', fontsize=17.0, fontweight='bold')
+ax_b.text(0.5, -0.28, "(b) Dual-Rate Attribution.", transform=ax_b.transAxes, ha='center', va='top', fontsize=17.0, fontweight='bold')
+ax_c.text(0.5, -0.28, "(c) Coverage Calibration.", transform=ax_c.transAxes, ha='center', va='top', fontsize=17.0, fontweight='bold')
 
-fig.subplots_adjust(top=0.90, bottom=0.21, left=0.065, right=0.985, wspace=0.28)
+fig.subplots_adjust(top=0.90, bottom=0.25, left=0.065, right=0.985, wspace=0.30)
 for out_path in [
     "/media/jarvis/01DB55B559EC9500/Drones/figures/figure6_conformal_regret_and_attribution.pdf",
     "/media/jarvis/01DB55B559EC9500/Drones/manuscript/figures/figure6_conformal_regret_and_attribution.pdf",

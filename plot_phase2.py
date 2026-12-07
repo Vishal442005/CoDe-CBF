@@ -9,12 +9,12 @@ from src.code_cbf.cbf_qp_filter import CoDeCBFFilter
 
 plt.rcParams.update({
     'font.family': 'sans-serif',
-    'font.size': 13.5,
-    'axes.labelsize': 14.5,
-    'axes.titlesize': 16.0,
-    'xtick.labelsize': 12.5,
-    'ytick.labelsize': 12.5,
-    'legend.fontsize': 11.5,
+    'font.size': 16.5,
+    'axes.labelsize': 18.0,
+    'axes.titlesize': 18.5,
+    'xtick.labelsize': 15.5,
+    'ytick.labelsize': 15.5,
+    'legend.fontsize': 12.5,
     'figure.titlesize': 18.0,
     'mathtext.fontset': 'dejavusans'
 })
@@ -44,7 +44,7 @@ axs[0, 0].set_ylabel(r"Miscoverage Level $\alpha_t$")
 axs[0, 0].set_title(r"$\mathbf{(a)}$ Lemma 1: ACI Parameter Invariance within $[0.01, 0.20]$", pad=12)
 axs[0, 0].set_ylim(0.0, 0.23)
 axs[0, 0].grid(True, linestyle=':', alpha=0.5)
-axs[0, 0].legend(loc="upper right", framealpha=0.94, fontsize=12.0)
+axs[0, 0].legend(loc="upper right", framealpha=0.94, fontsize=15.4)
 
 # 2. AoI Dynamic Margin Inflation Curves
 aoi_ms_range = np.linspace(0, 400, 100)
@@ -60,7 +60,7 @@ axs[0, 1].set_ylabel(r"Effective Margin $\hat{q}_t$")
 axs[0, 1].set_title(r"$\mathbf{(b)}$ Cyber-Physical Nonconformity Inflation vs. Packet Delay", pad=12)
 axs[0, 1].set_ylim(0.18, 0.42)
 axs[0, 1].grid(True, linestyle=':', alpha=0.5)
-axs[0, 1].legend(loc="lower right", framealpha=0.94, fontsize=12.0)
+axs[0, 1].legend(loc="lower right", framealpha=0.94, fontsize=15.4)
 
 # 3. Tangential Deadlock Resolution Vectors
 breaker = DeadlockBreaker(epsilon_rot=0.8)
@@ -88,7 +88,7 @@ axs[1, 0].set_xlabel("Relative X Distance (m)")
 axs[1, 0].set_ylabel("Relative Y Distance (m)")
 axs[1, 0].set_title(r"$\mathbf{(c)}$ Tangential Rotational Perturbation Field ($\mathbf{u}_{\mathrm{rot}}$)", pad=12)
 axs[1, 0].grid(True, linestyle=':', alpha=0.5)
-axs[1, 0].legend(loc="upper right", framealpha=0.94, fontsize=12.0)
+axs[1, 0].legend(loc="upper right", framealpha=0.94, fontsize=15.4)
 axs[1, 0].axis('equal')
 
 # 4. OSQP 1,000-solve Latency Benchmark Histogram
@@ -114,9 +114,9 @@ axs[1, 1].set_xlabel("Solve Latency (ms)")
 axs[1, 1].set_ylabel("Frequency Count")
 axs[1, 1].set_title(r"$\mathbf{(d)}$ Edge Compute Latency Distribution (< 0.65 ms)", pad=12)
 axs[1, 1].grid(True, linestyle=':', alpha=0.5)
-axs[1, 1].legend(loc="upper right", framealpha=0.94, fontsize=12.0)
+axs[1, 1].legend(loc="upper right", framealpha=0.94, fontsize=15.4)
 
-fig.subplots_adjust(top=0.94, bottom=0.09, left=0.07, right=0.96, hspace=0.36, wspace=0.28)
+fig.subplots_adjust(top=0.94, bottom=0.14, left=0.095, right=0.96, hspace=0.60, wspace=0.30)
 fig2_path = "/home/jarvis/Drones_CoDe_CBF/figures/phase2_cbf_verification_and_solver_performance.pdf"
 plt.savefig(fig2_path, dpi=300)
 plt.close()
