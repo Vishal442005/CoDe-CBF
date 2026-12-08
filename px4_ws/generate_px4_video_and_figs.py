@@ -195,7 +195,109 @@ def draw_quadrotor_3d(ax, p, color, label):
     ax.text(x, y, z + 0.35, label, color=color, fontsize=10.5, fontweight="bold", ha="center")
 
 
-def make_video(d1_c, d2_c, d1_o, d2_o, agg_df):
+def _render_replay_pass(frames_dir, frame_idx, sc_title, base_label, d1_c, d2_c, d1_b, d2_b, base_q_label, sample_save_path=None):
+    t_c = d1_c["t_sim"].values
+    t_b = d1_b["t_sim"].values
+    q_c = np.maximum(d1_c["q_hat"].values, d2_c["q_hat"].values)
+    q_b = np.maximum(d1_b["q_hat"].values, d2_b["q_hat"].values)
+    eff_c = np.cumsum((d1_c["ux"]**2 + d1_c["uy"]**2 + d1_c["uz"]**2 + d2_c["ux"]**2 + d2_c["uy"]**2 + d2_c["uz"]**2) * 0.02 * 0.5)
+    eff_b = np.cumsum((d1_b["ux"]**2 + d1_b["uy"]**2 + d1_b["uz"]**2 + d2_b["ux"]**2 + d2_b["uy"]**2 + d2_b["uz"]**2) * 0.02 * 0.5)
+
+    n_steps = max(len(d1_c), len(d1_b))
+    t_max = max(float(t_c[-1]), float(t_b[-1]))
+    step_indices = list(range(0, n_steps, 3))
+    if step_indices[-1] != n_steps - 1:
+        step_indices.append(n_steps - 1)
+
+    for idx_pos, k in enumerate(step_indices):
+        kc = min(k, len(d1_c) - 1)
+        kb = min(k, len(d1_b) - 1)
+
+        fig = plt.figure(figsize=(16, 9), dpi=120)
+        fig.patch.set_facecolor("#f8fafc")
+        gs = GridSpec(2, 2, height_ratios=[1.55, 1.0], hspace=0.32, wspace=0.18,
+                      left=0.06, right=0.96, top=0.87, bottom=0.08)
+
+        t_now = max(float(t_c[kc]), float(t_b[kb]))
+        aoi_now = d1_c["aoi_ms"].iloc[kc]
+        jam_str = "260 ms RF JAMMING BURST (tau_ij = 260 ms)" if aoi_now > 100 else "20 ms Nominal DDS Link"
+        jam_color = "#d97706" if aoi_now > 100 else "#059669"
+
+        fig.suptitle(f"{sc_title}   |   t = {t_now:4.2f} s", fontsize=15.5, fontweight="bold", color="#0f172a", y=0.96)
+        fig.text(0.5, 0.915, jam_str, ha="center", va="center", fontsize=11.5,
+                 fontweight="bold", color="white",
+                 bbox=dict(boxstyle="round,pad=0.25", fc=jam_color, ec="none"))
+
+        # Left 3D: CoDe-CBF
+        ax_l3 = fig.add_subplot(gs[0, 0], projection="3d")
+        d_c_now = d1_c["d_min"].iloc[kc]
+        ax_l3.set_title(f"CoDe-CBF (Proposed)  |  d_min = {d_c_now:.2f} m  |  Effort = {eff_c.iloc[kc]:.0f}",
+                        fontweight="bold", color="#065f46", pad=6, fontsize=12.5)
+        ax_l3.plot(d1_c["px"].iloc[:kc+1], d1_c["py"].iloc[:kc+1], d1_c["pz"].iloc[:kc+1], color="#2563eb", lw=2.2, alpha=0.85)
+        ax_l3.plot(d2_c["px"].iloc[:kc+1], d2_c["py"].iloc[:kc+1], d2_c["pz"].iloc[:kc+1], color="#059669", lw=2.2, alpha=0.85)
+        draw_quadrotor_3d(ax_l3, [d1_c["px"].iloc[kc], d1_c["py"].iloc[kc], d1_c["pz"].iloc[kc]], "#1d4ed8", "UAV 1")
+        draw_quadrotor_3d(ax_l3, [d2_c["px"].iloc[kc], d2_c["py"].iloc[kc], d2_c["pz"].iloc[kc]], "#047857", "UAV 2")
+        ax_l3.set_xlim(-0.5, 6.2); ax_l3.set_ylim(-2.2, 2.2); ax_l3.set_zlim(0.0, 3.2)
+        ax_l3.set_xlabel("East X (m)"); ax_l3.set_ylabel("North Y (m)"); ax_l3.set_zlabel("Alt Z (m)")
+        ax_l3.view_init(elev=22, azim=-62)
+
+        # Right 3D: Baseline
+        ax_r3 = fig.add_subplot(gs[0, 1], projection="3d")
+        d_b_now = d1_b["d_min"].iloc[kb]
+        d_b_min_sofar = float(d1_b["d_min"].iloc[:kb+1].min())
+        if d_b_min_sofar < 0.50:
+            r_title = f"{base_label}  |  SAFE BREACH (<0.50 m)! min d = {d_b_min_sofar:.2f} m"
+            r_col = "#991b1b"
+        elif d_b_min_sofar < 0.80:
+            r_title = f"{base_label}  |  WAKE ENTRY (<0.80 m) | min d = {d_b_min_sofar:.2f} m"
+            r_col = "#b45309"
+        else:
+            r_title = f"{base_label}  |  d_min = {d_b_now:.2f} m  |  Effort = {eff_b.iloc[kb]:.0f}"
+            r_col = "#334155"
+        ax_r3.set_title(r_title, fontweight="bold", color=r_col, pad=6, fontsize=12.5)
+        ax_r3.plot(d1_b["px"].iloc[:kb+1], d1_b["py"].iloc[:kb+1], d1_b["pz"].iloc[:kb+1], color="#dc2626", lw=2.2, alpha=0.85)
+        ax_r3.plot(d2_b["px"].iloc[:kb+1], d2_b["py"].iloc[:kb+1], d2_b["pz"].iloc[:kb+1], color="#ea580c", lw=2.2, alpha=0.85)
+        draw_quadrotor_3d(ax_r3, [d1_b["px"].iloc[kb], d1_b["py"].iloc[kb], d1_b["pz"].iloc[kb]], "#b91c1c", "UAV 1")
+        draw_quadrotor_3d(ax_r3, [d2_b["px"].iloc[kb], d2_b["py"].iloc[kb], d2_b["pz"].iloc[kb]], "#c2410c", "UAV 2")
+        ax_r3.set_xlim(-0.5, 6.2); ax_r3.set_ylim(-2.2, 2.2); ax_r3.set_zlim(0.0, 3.2)
+        ax_r3.set_xlabel("East X (m)"); ax_r3.set_ylabel("North Y (m)"); ax_r3.set_zlabel("Alt Z (m)")
+        ax_r3.view_init(elev=22, azim=-62)
+
+        # Bottom Left: d_min(t)
+        ax_bl = fig.add_subplot(gs[1, 0])
+        ax_bl.axvspan(0.3, 5.2, color="#fde68a", alpha=0.45, label="260 ms Jamming")
+        ax_bl.axhline(0.80, color="#d97706", ls="--", lw=1.8, label="Wake Limit (0.80 m)")
+        ax_bl.axhline(0.50, color="#991b1b", ls=":", lw=1.8, label="Safety Limit (0.50 m)")
+        ax_bl.plot(t_c[:kc+1], d1_c["d_min"].iloc[:kc+1], color="#059669", lw=2.6, label="CoDe-CBF (Safe)")
+        ax_bl.plot(t_b[:kb+1], d1_b["d_min"].iloc[:kb+1], color="#dc2626", lw=2.2, ls="-.", label=base_label)
+        ax_bl.set_xlim(0, t_max); ax_bl.set_ylim(0, 5.8)
+        ax_bl.set_xlabel("Mission Time (s)"); ax_bl.set_ylabel(r"Separation $d_{\min}$ (m)")
+        ax_bl.grid(True, ls="--", alpha=0.35)
+        ax_bl.legend(loc="upper right", fontsize=8.8, framealpha=0.94, ncol=2)
+
+        # Bottom Right: q_hat(t)
+        ax_br = fig.add_subplot(gs[1, 1])
+        ax_br.axvspan(0.3, 5.2, color="#fde68a", alpha=0.45, label="260 ms Jamming")
+        ax_br.plot(t_c[:kc+1], q_c[:kc+1], color="#2563eb", lw=2.6, label=r"CoDe-CBF $\hat{q}_t$ (Online ACI)")
+        ax_br.plot(t_b[:kb+1], q_b[:kb+1], color="#dc2626", lw=2.2, ls="--", label=base_q_label)
+        ax_br.set_xlim(0, t_max); ax_br.set_ylim(0, 4.6)
+        ax_br.set_xlabel("Mission Time (s)"); ax_br.set_ylabel(r"Safety Margin $\hat{q}_t$ ($\mathrm{m/s^2}$)")
+        ax_br.grid(True, ls="--", alpha=0.35)
+        ax_br.legend(loc="upper right", fontsize=8.8, framealpha=0.94, ncol=2)
+
+        png_path = os.path.join(frames_dir, f"frame_{frame_idx:05d}.png")
+        fig.savefig(png_path, dpi=120)
+        if sample_save_path and idx_pos == len(step_indices) // 2:
+            fig.savefig(sample_save_path, dpi=120)
+        plt.close(fig)
+        frame_idx += 1
+        for _ in range(2):
+            os.link(png_path, os.path.join(frames_dir, f"frame_{frame_idx:05d}.png"))
+            frame_idx += 1
+    return frame_idx
+
+
+def make_video(d1_s2c, d2_s2c, d1_s2n, d2_s2n, d1_s3c, d2_s3c, d1_s3o, d2_s3o, agg_df):
     frames_dir = "/tmp/px4_video_frames"
     os.makedirs(frames_dir, exist_ok=True)
     for f in os.listdir(frames_dir):
@@ -204,7 +306,7 @@ def make_video(d1_c, d2_c, d1_o, d2_o, agg_df):
     fps = 24
     frame_idx = 0
 
-    # 1. Title Card (4.0 s = 96 frames)
+    # 1. Title Card (3.5 s = 84 frames)
     fig = plt.figure(figsize=(16, 9), dpi=120)
     fig.patch.set_facecolor("#0f172a")
     ax = fig.add_axes([0, 0, 1, 1])
@@ -215,131 +317,69 @@ def make_video(d1_c, d2_c, d1_o, d2_o, agg_df):
             ha="center", va="center", fontsize=19, color="#38bdf8", fontweight="bold")
     ax.text(0.5, 0.39,
             "2 x Holybro x500 (gz_x500, 0.225 m arm / 0.50 m rotor span)  |  50 Hz ROS 2 Offboard (20 ms budget)\n"
-            "Safe Limit r_safe = 0.50 m (alpha = 0.05)  |  Wake Zone < 0.80 m (0.30 m tip clearance)\n"
-            "Scenario S3 (Seed 0): 260 ms RF Jamming + Gust + 20% Loss  |  4 Controllers x 3 Scenarios x 20 Seeds = 240 Runs",
+            "Safety Limit r_safe = 0.50 m (alpha = 0.05)  |  Wake Limit r_wake = 0.80 m (0.30 m tip clearance)\n"
+            "Pass 1: S2 RF Jamming (vs. Nominal HOCBF)  |  Pass 2: S3 Compound OOD (vs. Offline Conformal)",
             ha="center", va="center", fontsize=13.5, color="#e2e8f0", linespacing=1.65)
     ax.text(0.5, 0.16, "IEEE Robotics and Automation Letters (RA-L) — Supplementary Multimedia",
             ha="center", va="center", fontsize=12.5, color="#94a3b8")
     title_path = os.path.join(frames_dir, "title.png")
     fig.savefig(title_path, dpi=120)
     plt.close(fig)
-    for _ in range(96):
+    for _ in range(84):
         os.link(title_path, os.path.join(frames_dir, f"frame_{frame_idx:05d}.png"))
         frame_idx += 1
     os.remove(title_path)
 
-    # 2. Side-by-Side 3D + Telemetry Replay of S2_jamming
-    t_c = d1_c["t_sim"].values
-    t_o = d1_o["t_sim"].values
-    q_c = np.maximum(d1_c["q_hat"].values, d2_c["q_hat"].values)
-    q_o = np.maximum(d1_o["q_hat"].values, d2_o["q_hat"].values)
-    eff_c = np.cumsum((d1_c["ux"]**2 + d1_c["uy"]**2 + d1_c["uz"]**2 + d2_c["ux"]**2 + d2_c["uy"]**2 + d2_c["uz"]**2) * 0.02 * 0.5)
-    eff_o = np.cumsum((d1_o["ux"]**2 + d1_o["uy"]**2 + d1_o["uz"]**2 + d2_o["ux"]**2 + d2_o["uy"]**2 + d2_o["uz"]**2) * 0.02 * 0.5)
-
-    n_steps = min(len(d1_c), len(d1_o))
-    t_max = float(t_c[n_steps - 1])
-    for k in range(0, n_steps, 2):
-        fig = plt.figure(figsize=(16, 9), dpi=120)
-        fig.patch.set_facecolor("#f8fafc")
-        gs = GridSpec(2, 2, height_ratios=[1.55, 1.0], hspace=0.30, wspace=0.18,
-                      left=0.06, right=0.96, top=0.87, bottom=0.08)
-
-        t_now = t_c[k]
-        aoi_now = d1_c["aoi_ms"].iloc[k]
-        jam_str = "260 ms RF JAMMING BURST (tau_ij = 260 ms)" if aoi_now > 100 else "20 ms Nominal DDS Link"
-        jam_color = "#d97706" if aoi_now > 100 else "#059669"
-
-        fig.suptitle(
-            f"PX4 SITL Scenario S3 (windy.sdf + 260 ms AoI + Gust + 20% Loss, Seed 0)   |   t = {t_now:4.2f} s",
-            fontsize=15.5, fontweight="bold", color="#0f172a", y=0.96
-        )
-        fig.text(0.5, 0.915, jam_str, ha="center", va="center", fontsize=11.5,
-                 fontweight="bold", color="white",
-                 bbox=dict(boxstyle="round,pad=0.25", fc=jam_color, ec="none"))
-
-        ax_l3 = fig.add_subplot(gs[0, 0], projection="3d")
-        d_c_now = d1_c["d_min"].iloc[k]
-        ax_l3.set_title(f"CoDe-CBF (Proposed)  |  d_min = {d_c_now:.2f} m  |  Effort = {eff_c.iloc[k]:.0f}",
-                        fontweight="bold", color="#065f46", pad=6, fontsize=12.5)
-        ax_l3.plot(d1_c["px"].iloc[:k+1], d1_c["py"].iloc[:k+1], d1_c["pz"].iloc[:k+1], color="#2563eb", lw=2.2, alpha=0.85)
-        ax_l3.plot(d2_c["px"].iloc[:k+1], d2_c["py"].iloc[:k+1], d2_c["pz"].iloc[:k+1], color="#059669", lw=2.2, alpha=0.85)
-        draw_quadrotor_3d(ax_l3, [d1_c["px"].iloc[k], d1_c["py"].iloc[k], d1_c["pz"].iloc[k]], "#1d4ed8", "UAV 1")
-        draw_quadrotor_3d(ax_l3, [d2_c["px"].iloc[k], d2_c["py"].iloc[k], d2_c["pz"].iloc[k]], "#047857", "UAV 2")
-        ax_l3.set_xlim(-0.5, 6.2); ax_l3.set_ylim(-2.2, 2.2); ax_l3.set_zlim(0.0, 3.2)
-        ax_l3.set_xlabel("East X (m)"); ax_l3.set_ylabel("North Y (m)"); ax_l3.set_zlabel("Alt Z (m)")
-        ax_l3.view_init(elev=22, azim=-62)
-
-        ax_r3 = fig.add_subplot(gs[0, 1], projection="3d")
-        d_o_now = d1_o["d_min"].iloc[k]
-        breach_ever = d1_o["d_min"].iloc[:k+1].min() < 0.80
-        r_title = f"Offline Conformal  |  BREACH! min d = {d1_o['d_min'].iloc[:k+1].min():.2f} m < 0.80 m" if breach_ever else f"Offline Conformal (2023)  |  d_min = {d_o_now:.2f} m  |  Effort = {eff_o.iloc[k]:.0f}"
-        ax_r3.set_title(r_title, fontweight="bold", color="#991b1b" if breach_ever else "#334155", pad=6, fontsize=12.5)
-        ax_r3.plot(d1_o["px"].iloc[:k+1], d1_o["py"].iloc[:k+1], d1_o["pz"].iloc[:k+1], color="#dc2626", lw=2.2, alpha=0.85)
-        ax_r3.plot(d2_o["px"].iloc[:k+1], d2_o["py"].iloc[:k+1], d2_o["pz"].iloc[:k+1], color="#ea580c", lw=2.2, alpha=0.85)
-        draw_quadrotor_3d(ax_r3, [d1_o["px"].iloc[k], d1_o["py"].iloc[k], d1_o["pz"].iloc[k]], "#b91c1c", "UAV 1")
-        draw_quadrotor_3d(ax_r3, [d2_o["px"].iloc[k], d2_o["py"].iloc[k], d2_o["pz"].iloc[k]], "#c2410c", "UAV 2")
-        ax_r3.set_xlim(-0.5, 6.2); ax_r3.set_ylim(-2.2, 2.2); ax_r3.set_zlim(0.0, 3.2)
-        ax_r3.set_xlabel("East X (m)"); ax_r3.set_ylabel("North Y (m)"); ax_r3.set_zlabel("Alt Z (m)")
-        ax_r3.view_init(elev=22, azim=-62)
-
-        ax_bl = fig.add_subplot(gs[1, 0])
-        ax_bl.axvspan(0.3, 5.0, color="#fde68a", alpha=0.45, label="260 ms Jamming")
-        ax_bl.axhline(0.80, color="#d35400", ls="--", lw=1.8, label=r"Envelope $0.80$ m")
-        ax_bl.axhline(0.50, color="#991b1b", ls=":", lw=1.6, label=r"Collision $0.50$ m")
-        ax_bl.plot(t_c[:k+1], d1_c["d_min"].iloc[:k+1], color="#059669", lw=2.6, label="CoDe-CBF (Safe)")
-        ax_bl.plot(t_o[:k+1], d1_o["d_min"].iloc[:k+1], color="#dc2626", lw=2.2, ls="-.", label="Offline Conformal")
-        ax_bl.set_xlim(0, t_max); ax_bl.set_ylim(0, 5.8)
-        ax_bl.set_xlabel("Mission Time (s)"); ax_bl.set_ylabel(r"Separation $d_{\min}$ (m)")
-        ax_bl.grid(True, ls="--", alpha=0.35)
-        ax_bl.legend(loc="upper right", fontsize=9.0, framealpha=0.92)
-
-        ax_br = fig.add_subplot(gs[1, 1])
-        ax_br.axvspan(0.3, 5.0, color="#fde68a", alpha=0.45, label="260 ms Jamming")
-        ax_br.plot(t_c[:k+1], q_c[:k+1], color="#2563eb", lw=2.6, label=r"CoDe-CBF $\hat{q}_t$ (Online ACI)")
-        ax_br.plot(t_o[:k+1], q_o[:k+1], color="#dc2626", lw=2.2, ls="--", label=r"Offline Static $q = 1.024$")
-        ax_br.set_xlim(0, t_max); ax_br.set_ylim(0, 3.8)
-        ax_br.set_xlabel("Mission Time (s)"); ax_br.set_ylabel(r"Safety Margin $\hat{q}_t$ ($\mathrm{m/s^2}$)")
-        ax_br.grid(True, ls="--", alpha=0.35)
-        ax_br.legend(loc="upper right", fontsize=9.0, framealpha=0.92)
-
-        png_path = os.path.join(frames_dir, f"frame_{frame_idx:05d}.png")
-        fig.savefig(png_path, dpi=120)
-        plt.close(fig)
-        frame_idx += 1
-        for _ in range(2):
-            os.link(png_path, os.path.join(frames_dir, f"frame_{frame_idx:05d}.png"))
-            frame_idx += 1
+    # 2. Pass 1: S2_jamming (CoDe-CBF vs Nominal HOCBF) & Pass 2: S3_compound (CoDe-CBF vs Offline Conformal)
+    frame_idx = _render_replay_pass(
+        frames_dir, frame_idx,
+        "Pass 1 — PX4 SITL S2: 260 ms RF Jamming (windy.sdf, Seed 0)",
+        "Nominal HOCBF",
+        d1_s2c, d2_s2c, d1_s2n, d2_s2n,
+        r"Nominal HOCBF ($q = 0.0\ \mathrm{m/s^2}$)",
+    )
+    frame_idx = _render_replay_pass(
+        frames_dir, frame_idx,
+        "Pass 2 — PX4 SITL S3: Compound OOD (260 ms Jam + Gust + 20% Loss, Seed 0)",
+        "Offline Conformal",
+        d1_s3c, d2_s3c, d1_s3o, d2_s3o,
+        r"Offline Static $q = 1.024\ \mathrm{m/s^2}$",
+        sample_save_path="/tmp/vid_mid_check.png",
+    )
 
     # 3. Closing 240-Run Multi-Seed Statistical Summary Card (6.0 s = 144 frames)
     fig = plt.figure(figsize=(16, 9), dpi=120)
     fig.patch.set_facecolor("#0f172a")
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_facecolor("#0f172a"); ax.axis("off")
-    ax.text(0.5, 0.88, "240-Run PX4 SITL + Gazebo Harmonic Summary (N = 20 Seeds/Scenario, 4 Controllers)",
+    ax.text(0.5, 0.89, "240-Run PX4 SITL + Gazebo Harmonic Summary (N = 20 Seeds/Scenario, 4 Controllers)",
             ha="center", va="center", fontsize=19, fontweight="bold", color="white")
 
     ctrl_names = {
         "code_cbf": "CoDe-CBF (Prop.)",
-        "offline_conformal": "Offline Conf.   ",
-        "racbf": "RaCBF (Robust)  ",
-        "nominal_hocbf": "Nominal HOCBF   ",
+        "offline_conformal": "Offline Conf.",
+        "racbf": "RaCBF (w=0.65)",
+        "nominal_hocbf": "Nominal HOCBF",
     }
-    lines = ["Scenario      Controller        SafeBr(<0.5m)  Wake(<0.8m)  Med d [IQR]    SafeGoal%  Time(s)    Wilcoxon p"]
-    lines.append("-" * 108)
+    lines = ["Scenario     Controller        SafeBr(<0.5m) Wake(<0.8m) Med d [IQR]   SafeGoal%  Time(s)    Solve(ms) p-val(Wilc.)"]
+    lines.append("-" * 114)
     for _, r in agg_df.iterrows():
         cn = ctrl_names[r["controller"]]
-        p_str = "--      " if pd.isna(r["wilcoxon_p"]) else f"{r['wilcoxon_p']:<8.4g}"
+        p_str = "--" if pd.isna(r["wilcoxon_p"]) else f"{r['wilcoxon_p']:.4g}"
+        t_str = f"{r['time_mean']:.2f}±{r['time_std']:.2f}"
+        med_str = f"{r['min_d_med']:.3f}[{r['min_d_iqr']:.3f}]"
         lines.append(
-            f"{r['scenario']:<13} {cn:<17} {r['safe_breach_pct']:>6.1f}%        {r['wake_zone_pct']:>5.1f}%       "
-            f"{r['min_d_med']:.3f}[{r['min_d_iqr']:.3f}]  {r['safe_goal_pct']:>5.1f}%     {r['time_mean']:>5.2f}±{r['time_std']:<4.2f} {p_str}"
+            f"{r['scenario']:<12} {cn:<17} {r['safe_breach_pct']:>5.1f}%        {r['wake_zone_pct']:>5.1f}%      "
+            f"{med_str:<13} {r['safe_goal_pct']:>5.1f}%     {t_str:<10} {r['solve_mean_ms']:>5.3f}     {p_str:<10}"
         )
-    ax.text(0.5, 0.50, "\n".join(lines), ha="center", va="center", fontsize=11.0,
-            color="#e2e8f0", family="monospace", linespacing=1.55,
-            bbox=dict(boxstyle="round,pad=0.7", fc="#1e293b", ec="#38bdf8", lw=1.8))
-    ax.text(0.5, 0.12, "r_safe = 0.50 m physical barrier | r_wake = 0.80 m downwash buffer (0.30 m tip clear.) | 50 Hz ROS 2 Offboard",
+    ax.text(0.5, 0.50, "\n".join(lines), ha="center", va="center", fontsize=9.8,
+            color="#e2e8f0", family="monospace", linespacing=1.58,
+            bbox=dict(boxstyle="round,pad=0.65", fc="#1e293b", ec="#38bdf8", lw=1.8))
+    ax.text(0.5, 0.11, "r_safe = 0.50 m physical barrier | r_wake = 0.80 m downwash buffer (0.30 m tip clear.) | 50 Hz ROS 2 Offboard",
             ha="center", va="center", fontsize=12.0, color="#94a3b8")
     end_path = os.path.join(frames_dir, "end.png")
     fig.savefig(end_path, dpi=120)
+    fig.savefig("/tmp/vid_end_check.png", dpi=120)
     plt.close(fig)
     for _ in range(144):
         os.link(end_path, os.path.join(frames_dir, f"frame_{frame_idx:05d}.png"))
@@ -359,8 +399,10 @@ def make_video(d1_c, d2_c, d1_o, d2_o, agg_df):
 
 if __name__ == "__main__":
     agg_df = pd.read_csv(os.path.join(EX_DIR, "aggregate_240_summary.csv"))
-    d1_c, d2_c = load_run(os.path.join(EX_DIR, "S3_compound__code_cbf__seed0.csv"))
-    d1_o, d2_o = load_run(os.path.join(EX_DIR, "S3_compound__offline_conformal__seed0.csv"))
-    make_trace_figure(d1_c, d2_c, d1_o, d2_o)
+    d1_s2c, d2_s2c = load_run(os.path.join(EX_DIR, "S2_jamming__code_cbf__seed0.csv"))
+    d1_s2n, d2_s2n = load_run(os.path.join(EX_DIR, "S2_jamming__nominal_hocbf__seed0.csv"))
+    d1_s3c, d2_s3c = load_run(os.path.join(EX_DIR, "S3_compound__code_cbf__seed0.csv"))
+    d1_s3o, d2_s3o = load_run(os.path.join(EX_DIR, "S3_compound__offline_conformal__seed0.csv"))
+    make_trace_figure(d1_s3c, d2_s3c, d1_s3o, d2_s3o)
     make_multiseed_figure(agg_df)
-    make_video(d1_c, d2_c, d1_o, d2_o, agg_df)
+    make_video(d1_s2c, d2_s2c, d1_s2n, d2_s2n, d1_s3c, d2_s3c, d1_s3o, d2_s3o, agg_df)
