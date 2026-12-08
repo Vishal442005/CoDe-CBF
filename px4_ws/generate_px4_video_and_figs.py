@@ -336,7 +336,7 @@ def make_video(d1_c, d2_c, d1_o, d2_o, agg_df):
     ax.text(0.5, 0.50, "\n".join(lines), ha="center", va="center", fontsize=11.0,
             color="#e2e8f0", family="monospace", linespacing=1.55,
             bbox=dict(boxstyle="round,pad=0.7", fc="#1e293b", ec="#38bdf8", lw=1.8))
-    ax.text(0.5, 0.12, "r_safe = 0.80 m c-to-c (0.30 m rotor clear.) | Hard Coll < 0.50 m | 50 Hz ROS 2 | Supplementary_PX4_SITL.pdf",
+    ax.text(0.5, 0.12, "r_safe = 0.50 m physical barrier | r_wake = 0.80 m downwash buffer (0.30 m tip clear.) | 50 Hz ROS 2 Offboard",
             ha="center", va="center", fontsize=12.0, color="#94a3b8")
     end_path = os.path.join(frames_dir, "end.png")
     fig.savefig(end_path, dpi=120)
