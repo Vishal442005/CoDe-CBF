@@ -66,8 +66,8 @@ def make_trace_figure(d1_c, d2_c, d1_o, d2_o):
     t_c = d1_c["t_sim"].values
     t_o = d1_o["t_sim"].values
     ax_b.axvspan(0.3, 5.0, color="#f1c40f", alpha=0.22, label=r"260 ms RF Jamming ($\tau_{ij}$)")
-    ax_b.axhline(0.80, color="#d35400", ls=":", lw=2.0, label=r"Envelope $r_{\mathrm{safe}}=0.80$ m")
-    ax_b.axhline(0.50, color="#c0392b", ls="--", lw=1.8, label=r"Rotor Collision $0.50$ m")
+    ax_b.axhline(0.80, color="#d35400", ls=":", lw=2.0, label=r"Wake Zone $0.80$ m")
+    ax_b.axhline(0.50, color="#c0392b", ls="--", lw=1.8, label=r"Safe Limit $r_{\mathrm{safe}}=0.50$ m")
     ax_b.plot(t_c, d1_c["d_min"], color="#1e8449", lw=2.6,
               label=f"CoDe-CBF (min={d1_c['d_min'].min():.2f} m)")
     ax_b.plot(t_o, d1_o["d_min"], color="#c0392b", lw=2.2, ls="-.",
@@ -128,20 +128,21 @@ def make_multiseed_figure(agg_df):
     def get_vals(ctrl, col):
         return [float(agg_df[(agg_df["scenario"] == s) & (agg_df["controller"] == ctrl)][col].iloc[0]) for s in sc_order]
 
-    # Panel (a): Hard Rotor Collision Rate (<0.50 m)
+    # Panel (a): Safe Breach Rate (<0.50 m, target <= 5%)
     ax_a = fig.add_subplot(gs[0, 0])
     for (c_id, c_lbl, col, hatch), off in zip(ctrls, offsets):
-        vals = get_vals(c_id, "hard_coll_pct")
+        vals = get_vals(c_id, "safe_breach_pct")
         bars = ax_a.bar(x + off, vals, width=w, color=col, edgecolor="#1a252f", lw=0.9, hatch=hatch, label=c_lbl)
         for bar in bars:
             h = bar.get_height()
             ax_a.text(bar.get_x() + bar.get_width() / 2, h + 1.8, f"{h:.0f}%", ha="center", va="bottom", fontsize=8.2, fontweight="bold")
+    ax_a.axhline(5.0, color="#1e8449", ls="--", lw=1.4, label=r"$\alpha_{\mathrm{target}}=5\%$")
     ax_a.set_xticks(x); ax_a.set_xticklabels(sc_labels, fontsize=10.5)
-    ax_a.set_ylabel("Hard Rotor Collisions (%)")
+    ax_a.set_ylabel("Safe Breach (<0.50 m, %)")
     ax_a.set_ylim(0, 114)
-    ax_a.set_title("Hard Collision Rate (<0.50 m, N=20)", pad=10, fontweight="bold")
+    ax_a.set_title("Safe Breach Rate (<0.50 m, N=20)", pad=10, fontweight="bold")
     ax_a.grid(True, ls="--", alpha=0.4)
-    ax_a.legend(loc="upper left", fontsize=8.6, framealpha=0.92, ncol=2)
+    ax_a.legend(loc="upper left", fontsize=8.4, framealpha=0.92, ncol=2)
 
     # Panel (b): Median Min Separation (m)
     ax_b = fig.add_subplot(gs[0, 1])
@@ -149,8 +150,8 @@ def make_multiseed_figure(agg_df):
         meds = get_vals(c_id, "min_d_med")
         iqrs = [v / 2.0 for v in get_vals(c_id, "min_d_iqr")]
         ax_b.bar(x + off, meds, yerr=iqrs, width=w, color=col, edgecolor="#1a252f", lw=0.9, hatch=hatch, capsize=2.5, label=c_lbl)
-    ax_b.axhline(0.80, color="#d35400", ls="--", lw=1.8, label=r"$r_{\mathrm{safe}}=0.80$ m")
-    ax_b.axhline(0.50, color="#7f0000", ls=":", lw=1.8, label=r"Rotor Coll. $0.50$ m")
+    ax_b.axhline(0.80, color="#d35400", ls="--", lw=1.8, label=r"Wake $0.80$ m")
+    ax_b.axhline(0.50, color="#7f0000", ls=":", lw=1.8, label=r"$r_{\mathrm{safe}}=0.50$ m")
     ax_b.set_xticks(x); ax_b.set_xticklabels(sc_labels, fontsize=10.5)
     ax_b.set_ylabel(r"Median Min Separation $d_{\min}$ (m)")
     ax_b.set_ylim(0, 1.45)
@@ -158,22 +159,24 @@ def make_multiseed_figure(agg_df):
     ax_b.grid(True, ls="--", alpha=0.4)
     ax_b.legend(loc="upper right", fontsize=8.4, framealpha=0.92, ncol=2)
 
-    # Panel (c): Mission Time-to-Goal (s)
+    # Panel (c): Safe-Goal Completion (%)
     ax_c = fig.add_subplot(gs[0, 2])
     for (c_id, c_lbl, col, hatch), off in zip(ctrls, offsets):
-        tm = get_vals(c_id, "time_mean")
-        tsd = get_vals(c_id, "time_std")
-        ax_c.bar(x + off, tm, yerr=tsd, width=w, color=col, edgecolor="#1a252f", lw=0.9, hatch=hatch, capsize=2.5, label=c_lbl)
+        sg = get_vals(c_id, "safe_goal_pct")
+        bars = ax_c.bar(x + off, sg, width=w, color=col, edgecolor="#1a252f", lw=0.9, hatch=hatch, label=c_lbl)
+        for bar in bars:
+            h = bar.get_height()
+            ax_c.text(bar.get_x() + bar.get_width() / 2, h + 1.8, f"{h:.0f}%", ha="center", va="bottom", fontsize=8.2, fontweight="bold")
     ax_c.set_xticks(x); ax_c.set_xticklabels(sc_labels, fontsize=10.5)
-    ax_c.set_ylabel("Mission Time-to-Goal (s)")
-    ax_c.set_ylim(0, 16.5)
-    ax_c.set_title("Mission Time-to-Goal (Efficiency)", pad=10, fontweight="bold")
+    ax_c.set_ylabel("Safe-Goal Completion (%)")
+    ax_c.set_ylim(0, 118)
+    ax_c.set_title("Safe-Goal Success Rate (%)", pad=10, fontweight="bold")
     ax_c.grid(True, ls="--", alpha=0.4)
-    ax_c.legend(loc="upper left", fontsize=8.6, framealpha=0.92, ncol=2)
+    ax_c.legend(loc="lower left", fontsize=8.4, framealpha=0.92, ncol=2)
 
-    ax_a.text(0.5, -0.27, "(a) Physical Rotor Collisions (<0.50 m).", transform=ax_a.transAxes, ha="center", va="top", fontsize=13.5, fontweight="bold")
-    ax_b.text(0.5, -0.27, "(b) Median Separation & Wilcoxon p<0.01.", transform=ax_b.transAxes, ha="center", va="top", fontsize=13.5, fontweight="bold")
-    ax_c.text(0.5, -0.27, "(c) Mission Time-to-Goal.", transform=ax_c.transAxes, ha="center", va="top", fontsize=13.5, fontweight="bold")
+    ax_a.text(0.5, -0.27, "(a) Safe Breach vs. 5% Budget.", transform=ax_a.transAxes, ha="center", va="top", fontsize=13.5, fontweight="bold")
+    ax_b.text(0.5, -0.27, "(b) Median Separation & Wilcoxon p.", transform=ax_b.transAxes, ha="center", va="top", fontsize=13.5, fontweight="bold")
+    ax_c.text(0.5, -0.27, "(c) Safe-Goal Success Rate.", transform=ax_c.transAxes, ha="center", va="top", fontsize=13.5, fontweight="bold")
 
     fig.subplots_adjust(top=0.90, bottom=0.22, left=0.055, right=0.985, wspace=0.30)
     for p in (OUT_FIG2, OUT_FIG2_MS):
@@ -212,7 +215,7 @@ def make_video(d1_c, d2_c, d1_o, d2_o, agg_df):
             ha="center", va="center", fontsize=19, color="#38bdf8", fontweight="bold")
     ax.text(0.5, 0.39,
             "2 x Holybro x500 (gz_x500, 0.225 m arm / 0.50 m rotor span)  |  50 Hz ROS 2 Offboard (20 ms budget)\n"
-            "Envelope r_safe = 0.80 m c-to-c (0.30 m tip clearance)  |  Hard Collision < 0.50 m (rotor overlap)\n"
+            "Safe Limit r_safe = 0.50 m (alpha = 0.05)  |  Wake Zone < 0.80 m (0.30 m tip clearance)\n"
             "Scenario S3 (Seed 0): 260 ms RF Jamming + Gust + 20% Loss  |  4 Controllers x 3 Scenarios x 20 Seeds = 240 Runs",
             ha="center", va="center", fontsize=13.5, color="#e2e8f0", linespacing=1.65)
     ax.text(0.5, 0.16, "IEEE Robotics and Automation Letters (RA-L) — Supplementary Multimedia",
@@ -321,14 +324,14 @@ def make_video(d1_c, d2_c, d1_o, d2_o, agg_df):
         "racbf": "RaCBF (Robust)  ",
         "nominal_hocbf": "Nominal HOCBF   ",
     }
-    lines = ["Scenario      Controller        HardColl(<0.5m)  Env(<0.8m)  Med d [IQR]    Goal%   Time(s)    Wilcoxon p"]
+    lines = ["Scenario      Controller        SafeBr(<0.5m)  Wake(<0.8m)  Med d [IQR]    SafeGoal%  Time(s)    Wilcoxon p"]
     lines.append("-" * 108)
     for _, r in agg_df.iterrows():
         cn = ctrl_names[r["controller"]]
         p_str = "--      " if pd.isna(r["wilcoxon_p"]) else f"{r['wilcoxon_p']:<8.4g}"
         lines.append(
-            f"{r['scenario']:<13} {cn:<17} {r['hard_coll_pct']:>6.1f}%          {r['env_breach_pct']:>5.1f}%      "
-            f"{r['min_d_med']:.3f}[{r['min_d_iqr']:.3f}]  {r['goal_pct']:>5.1f}%  {r['time_mean']:>5.2f}±{r['time_std']:<4.2f} {p_str}"
+            f"{r['scenario']:<13} {cn:<17} {r['safe_breach_pct']:>6.1f}%        {r['wake_zone_pct']:>5.1f}%       "
+            f"{r['min_d_med']:.3f}[{r['min_d_iqr']:.3f}]  {r['safe_goal_pct']:>5.1f}%     {r['time_mean']:>5.2f}±{r['time_std']:<4.2f} {p_str}"
         )
     ax.text(0.5, 0.50, "\n".join(lines), ha="center", va="center", fontsize=11.0,
             color="#e2e8f0", family="monospace", linespacing=1.55,

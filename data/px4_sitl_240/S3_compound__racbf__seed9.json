@@ -2,12 +2,13 @@
   "scenario": "S3_compound",
   "controller": "racbf",
   "seed": 9,
-  "min_d_m": 0.5893,
-  "env_breach": true,
-  "hard_collision": false,
+  "min_d_m": 0.3279,
+  "wake_zone": true,
+  "safe_breach": true,
   "goal_reached": true,
-  "mission_time_s": 5.44,
-  "control_effort": 70.245,
-  "mean_solve_ms": 0.223,
-  "max_qhat": 2.6
+  "safe_goal": false,
+  "mission_time_s": 5.4,
+  "control_effort": 82.364,
+  "mean_solve_ms": 0.202,
+  "max_qhat": 0.65
 }

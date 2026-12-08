@@ -2,12 +2,13 @@
   "scenario": "S2_jamming",
   "controller": "racbf",
   "seed": 7,
-  "min_d_m": 0.2284,
-  "env_breach": true,
-  "hard_collision": true,
+  "min_d_m": 0.3813,
+  "wake_zone": true,
+  "safe_breach": true,
   "goal_reached": true,
-  "mission_time_s": 5.1,
-  "control_effort": 75.729,
-  "mean_solve_ms": 0.248,
-  "max_qhat": 2.6
+  "safe_goal": false,
+  "mission_time_s": 12.72,
+  "control_effort": 135.887,
+  "mean_solve_ms": 0.228,
+  "max_qhat": 0.65
 }

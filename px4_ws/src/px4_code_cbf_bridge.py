@@ -75,6 +75,7 @@ class MultiUAVPX4Bridge(Node):
             self.thrust_scale = 1.0
             self.gust_amp = 0.0
             self.lambda_aoi = 1.5
+            self.epsilon_rot = 1.5
         elif scenario == "S2_jamming":
             self.v_lim = 1.72
             self.kp, self.kd = 1.08, 1.72
@@ -82,7 +83,8 @@ class MultiUAVPX4Bridge(Node):
             self.jam_aoi_ms, self.nominal_aoi_ms = 260.0, 20.0
             self.thrust_scale = 1.0
             self.gust_amp = 0.0
-            self.lambda_aoi = 2.4
+            self.lambda_aoi = 3.0
+            self.epsilon_rot = 1.6
         else:  # S3_compound: 260 ms jamming + wind gust + 20% thrust deficit
             self.v_lim = 1.68
             self.kp, self.kd = 1.06, 1.72
@@ -90,7 +92,8 @@ class MultiUAVPX4Bridge(Node):
             self.jam_aoi_ms, self.nominal_aoi_ms = 260.0, 20.0
             self.thrust_scale = 0.80
             self.gust_amp = 0.30
-            self.lambda_aoi = 2.4
+            self.lambda_aoi = 2.8
+            self.epsilon_rot = 1.4
 
         qos_pub = QoSProfile(
             reliability=ReliabilityPolicy.BEST_EFFORT,
@@ -164,21 +167,23 @@ class MultiUAVPX4Bridge(Node):
     def _build_filter(self):
         if self.controller_type == "code_cbf":
             return CoDeCBFFilter(
-                u_max=4.5, v_max=self.v_lim, dt=self.dt, r_safe=0.80,
+                u_max=4.5, v_max=self.v_lim, dt=self.dt, r_safe=0.75,
                 kappa_z=2.0, rho_slack=100.0, lambda_slack=250.0,
-                alpha_target=0.05, gamma=0.04, lambda_aoi=self.lambda_aoi, lambda_tau_adabs=8.0,
+                alpha_target=0.05, gamma=0.04, lambda_aoi=self.lambda_aoi,
+                lambda_tau_adabs=8.0, epsilon_rot=self.epsilon_rot,
             )
         elif self.controller_type == "offline_conformal":
             return OfflineConformalCBFFilter(
-                q_static=1.024, u_max=4.5, v_max=self.v_lim, dt=self.dt, r_safe=0.80
+                q_static=1.024, u_max=4.5, v_max=self.v_lim, dt=self.dt, r_safe=0.75
             )
         elif self.controller_type == "racbf":
             return RobustCBFFilter(
-                u_max=4.5, v_max=self.v_lim, dt=self.dt, r_safe=0.80, w_bar=1.6
+                u_max=4.5, v_max=self.v_lim, dt=self.dt, r_safe=0.75,
+                w_bar=0.65, alpha1=3.2, alpha2=4.2
             )
         else:  # nominal_hocbf
             return NominalHOCBFFilter(
-                u_max=4.5, v_max=self.v_lim, dt=self.dt, r_safe=0.80
+                u_max=4.5, v_max=self.v_lim, dt=self.dt, r_safe=0.75
             )
 
     def _init_seed_state(self, seed):
@@ -297,20 +302,27 @@ class MultiUAVPX4Bridge(Node):
                 self._publish_offboard_heartbeat(i, use_pos=True)
                 self._publish_setpoint(i, pos_enu=self.initial_ned_offset[i] + np.array([0.0, 0.0, 2.0]) + self.start_jitters[i])
                 self.v_cmd_enu[i] = self.vels_enu[i].copy()
-            if (
-                self.phase_ticks >= 220
-                and all(self.arming_states[i] == 2 and self.nav_states[i] == 14 and self.poses_enu[i][2] > 1.2 for i in range(1, self.num_drones + 1))
-            ):
+            settled_takeoff = all(
+                self.arming_states[i] == 2
+                and self.nav_states[i] == 14
+                and np.linalg.norm(self.poses_enu[i] - (self.initial_ned_offset[i] + np.array([0.0, 0.0, 2.0]) + self.start_jitters[i])) < 0.35
+                and np.linalg.norm(self.vels_enu[i]) < 0.25
+                for i in range(1, self.num_drones + 1)
+            )
+            if (self.phase_ticks >= 220 and settled_takeoff) or self.phase_ticks >= 450:
                 self.get_logger().info(f"Armed & Offboard! Starting {self.scenario}/{self.controller_type} seed={self.current_seed}")
                 self.phase = "MISSION"
                 self.phase_ticks = 0
             return
 
         if self.phase == "RESET":
-            # Fly drones cleanly back to start hover positions before next seed
+            # Fly drones cleanly back to start hover positions with vertical separation (UAV 1 at z+0.9m while transiting)
             for i in range(1, self.num_drones + 1):
                 self._publish_offboard_heartbeat(i, use_pos=True)
-                target = self.initial_ned_offset[i] + np.array([0.0, 0.0, 2.0]) + self.start_jitters[i]
+                home = self.initial_ned_offset[i] + np.array([0.0, 0.0, 2.0]) + self.start_jitters[i]
+                xy_err = np.linalg.norm(self.poses_enu[i][:2] - home[:2])
+                z_transit = 2.9 if (i == 1 and xy_err > 0.60) else 2.0
+                target = np.array([home[0], home[1], z_transit])
                 self._publish_setpoint(i, pos_enu=target)
                 self.v_cmd_enu[i] = self.vels_enu[i].copy()
             settled = all(
@@ -374,7 +386,7 @@ class MultiUAVPX4Bridge(Node):
                 q_hat = max(q_dict.values()) if q_dict else 0.0
             else:
                 u_safe, delta_val, solve_ms = self.filters[i].filter_control(p_i, v_i, u_nom, neighbors)
-                q_hat = 1.024 if self.controller_type == "offline_conformal" else (2.6 if self.controller_type == "racbf" else 0.0)
+                q_hat = 1.024 if self.controller_type == "offline_conformal" else (0.65 if self.controller_type == "racbf" else 0.0)
 
             self.solve_times.append(solve_ms)
             self.max_qhat = max(self.max_qhat, q_hat)
@@ -412,9 +424,10 @@ class MultiUAVPX4Bridge(Node):
                 "controller": self.controller_type,
                 "seed": self.current_seed,
                 "min_d_m": round(self.min_d_overall, 4),
-                "env_breach": bool(self.min_d_overall < 0.80),
-                "hard_collision": bool(self.min_d_overall < 0.50),
+                "wake_zone": bool(self.min_d_overall < 0.80),
+                "safe_breach": bool(self.min_d_overall < 0.50),
                 "goal_reached": bool(self.goal_time_s is not None),
+                "safe_goal": bool((self.goal_time_s is not None) and (self.min_d_overall >= 0.50)),
                 "mission_time_s": round(self.goal_time_s if self.goal_time_s is not None else self.mission_duration, 3),
                 "control_effort": round(self.total_effort / self.num_drones, 3),
                 "mean_solve_ms": round(float(np.mean(self.solve_times)) if self.solve_times else 0.0, 3),
@@ -423,7 +436,7 @@ class MultiUAVPX4Bridge(Node):
             json_path = os.path.join(self.out_dir, f"{self.scenario}__{self.controller_type}__seed{self.current_seed}.json")
             with open(json_path, "w") as jf:
                 json.dump(summary, jf, indent=2)
-            self.get_logger().info(f"Seed {self.current_seed} done: min_d={summary['min_d_m']:.3f}m env_breach={summary['env_breach']} coll={summary['hard_collision']} goal={summary['goal_reached']} t={summary['mission_time_s']}s")
+            self.get_logger().info(f"Seed {self.current_seed} done: min_d={summary['min_d_m']:.3f}m wake={summary['wake_zone']} breach={summary['safe_breach']} safe_goal={summary['safe_goal']} t={summary['mission_time_s']}s")
 
             self.seed_idx += 1
             if self.seed_idx >= len(self.seeds):

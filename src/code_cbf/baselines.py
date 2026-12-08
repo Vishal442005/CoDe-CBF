@@ -133,13 +133,13 @@ class NominalHOCBFFilter:
 
 class RobustCBFFilter:
     """Robust CBF (RaCBF) subtracting worst-case disturbance bound w_bar * ||a_ij||."""
-    def __init__(self, u_max=8.0, v_max=4.0, dt=0.02, r_safe=0.8, w_bar=6.5, rho_slack=100.0):
+    def __init__(self, u_max=8.0, v_max=4.0, dt=0.02, r_safe=0.8, w_bar=6.5, rho_slack=100.0, alpha1=1.5, alpha2=2.4):
         self.u_max = u_max
         self.v_max = v_max
         self.dt = dt
         self.w_bar = w_bar
         self.P_mat = sp.diags([1.0, 1.0, 1.0, 2.0 * rho_slack], format='csc')
-        self.hocbf = AnisotropicHOCBF(r_safe=r_safe, kappa_z=1.5, dt=dt, use_vcaps=False)
+        self.hocbf = AnisotropicHOCBF(r_safe=r_safe, kappa_z=1.5, alpha1=alpha1, alpha2=alpha2, dt=dt, use_vcaps=False)
         self._cache = {}
 
     def filter_control(self, p_i, v_i, u_nom, neighbors):

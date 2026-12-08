@@ -2,12 +2,13 @@
   "scenario": "S1_nominal",
   "controller": "racbf",
   "seed": 19,
-  "min_d_m": 0.322,
-  "env_breach": true,
-  "hard_collision": true,
+  "min_d_m": 0.7515,
+  "wake_zone": true,
+  "safe_breach": false,
   "goal_reached": true,
-  "mission_time_s": 5.18,
-  "control_effort": 76.112,
-  "mean_solve_ms": 0.2,
-  "max_qhat": 2.6
+  "safe_goal": true,
+  "mission_time_s": 5.28,
+  "control_effort": 76.17,
+  "mean_solve_ms": 0.237,
+  "max_qhat": 0.65
 }

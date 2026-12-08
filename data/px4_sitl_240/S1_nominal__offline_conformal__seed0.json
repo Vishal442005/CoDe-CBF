@@ -2,12 +2,13 @@
   "scenario": "S1_nominal",
   "controller": "offline_conformal",
   "seed": 0,
-  "min_d_m": 0.7657,
-  "env_breach": true,
-  "hard_collision": false,
+  "min_d_m": 0.5778,
+  "wake_zone": true,
+  "safe_breach": false,
   "goal_reached": true,
+  "safe_goal": true,
   "mission_time_s": 4.86,
-  "control_effort": 55.921,
-  "mean_solve_ms": 0.197,
+  "control_effort": 57.005,
+  "mean_solve_ms": 0.228,
   "max_qhat": 1.024
 }

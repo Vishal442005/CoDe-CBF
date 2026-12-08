@@ -27,7 +27,8 @@ class CoDeCBFFilter:
         alpha_target=0.05,       # 95% safety assurance target
         gamma=0.035,             # Fast ACI adaptation step size under OOD shifts
         lambda_aoi=3.0,          # Age-of-Information coupling scaling factor
-        lambda_tau_adabs=8.0     # A-DABS communication delay sensitivity
+        lambda_tau_adabs=8.0,    # A-DABS communication delay sensitivity
+        epsilon_rot=1.2,         # Deadlock tangential perturbation gain (m/s^2)
     ):
         self.u_max = u_max
         self.v_max = v_max
@@ -38,7 +39,7 @@ class CoDeCBFFilter:
 
         # Sub-modules
         self.hocbf = AnisotropicHOCBF(r_safe=r_safe, kappa_z=kappa_z, dt=dt, v_max=v_max, use_vcaps=True)
-        self.deadlock_breaker = DeadlockBreaker()
+        self.deadlock_breaker = DeadlockBreaker(epsilon_rot=epsilon_rot)
 
         # Per-neighbor ACI trackers
         self.aci_trackers = {}
