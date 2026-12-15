@@ -8,6 +8,8 @@ from scipy.stats import norm, weibull_min
 from scipy.ndimage import gaussian_filter1d
 import matplotlib.gridspec as gridspec
 from matplotlib.patches import Ellipse
+from matplotlib.offsetbox import OffsetImage, AnnotationBbox
+from PIL import Image
 
 plt.rcParams.update({
     'font.family': 'sans-serif',
@@ -55,7 +57,7 @@ v_peak = v_wind[387]
 speed_peak = v_horiz[387]
 ax_a.plot(t_peak, v_peak, 'o', color='#c0392b', markersize=8, zorder=6)
 ax_a.annotate(f'Peak Gust: {v_peak:.2f} m/s\n($I_u = 22.8\%$)',
-              xy=(t_peak, v_peak), xytext=(3.6, 4.5),
+              xy=(t_peak, v_peak), xytext=(3.8, 6.7),
               arrowprops=dict(arrowstyle="->", color='#c0392b', lw=1.7),
               fontsize=12.0, fontweight='bold', color='#922b21',
               bbox=dict(boxstyle="round,pad=0.24", fc="#fdedec", ec="#e74c3c", lw=1.2, alpha=0.96))
@@ -136,30 +138,28 @@ for i in range(len(z_q)):
 
 ax_c.quiver(Rq, Zq, Uq, Vq, color='cyan', alpha=0.8, width=0.006, scale=18, label="Slipstream")
 
-ax_c.plot(0, 3.4, marker='s', color='#2c3e50', markersize=8, zorder=8)
-ax_c.plot([-0.22, 0.22], [3.4, 3.4], color='#34495e', lw=2.8, zorder=7)
-for rx in [-0.22, 0.22]:
-    ax_c.add_patch(Ellipse((rx, 3.4), 0.16, 0.05, facecolor='#e74c3c', edgecolor='#922b21', lw=1.1, alpha=0.85, zorder=8))
+_x500_img = np.asarray(Image.open("/media/jarvis/01DB55B559EC9500/Drones/figures/archive/x500_studio.png").convert("RGBA"))
+ax_c.add_artist(AnnotationBbox(OffsetImage(_x500_img, zoom=0.085), (0.18, 3.36), frameon=False, zorder=9))
 
-ax_c.text(0.32, 3.38, "Holybro x500 ($1.48$ kg)", color='#fdfefe', fontsize=12.3, fontweight='bold', va='center',
+ax_c.text(0.55, 3.38, "Holybro x500 ($1.48$ kg)", color='#fdfefe', fontsize=11.5, fontweight='bold', va='center',
           bbox=dict(boxstyle="round,pad=0.22", fc="#2c3e50", ec="#1a252f", lw=1.0, alpha=0.92))
 
 ax_c.axvline(1.5, color='#e74c3c', linestyle='--', lw=2.2, label="Wake Cutoff (1.5 m)")
 
 ax_c.plot(0.0, 0.8, marker='*', color='#f1c40f', markersize=13, zorder=9, markeredgecolor='black')
 ax_c.annotate("Shock: $-4.24\\,\\mathrm{m/s^2}$\n(@ $r_{\\mathrm{safe}}=0.8$ m)",
-              xy=(0.0, 0.8), xytext=(0.35, 1.18),
+              xy=(0.0, 0.8), xytext=(0.45, 0.85),
               arrowprops=dict(arrowstyle="->", color='#f1c40f', lw=1.8),
-              fontsize=12.3, fontweight='bold', color='#7d6608',
-              bbox=dict(boxstyle="round,pad=0.24", fc="#fef9e7", ec="#f1c40f", lw=1.2, alpha=0.96))
+              fontsize=11.5, fontweight='bold', color='#7d6608',
+              bbox=dict(boxstyle="round,pad=0.22", fc="#fef9e7", ec="#f1c40f", lw=1.2, alpha=0.96))
 
 ax_c.set_xlabel("Lateral Offset $r$ (m)")
 ax_c.set_ylabel(r"Vertical Gap $\Delta z$ (m)")
 ax_c.set_title(r"Downwash Deficit Field", pad=9, fontweight='bold')
-ax_c.set_xlim(-0.05, 1.85)
-ax_c.set_ylim(0.4, 3.65)
+ax_c.set_xlim(-0.08, 1.85)
+ax_c.set_ylim(0.4, 3.72)
 ax_c.grid(True, linestyle='--', alpha=0.35)
-ax_c.legend(loc="center right", framealpha=0.95, fontsize=11.8)
+ax_c.legend(loc="upper right", bbox_to_anchor=(0.99, 0.83), framealpha=0.95, fontsize=11.0)
 
 # -----------------------------------------------------------------------------
 # Panel (d): Real ROS 2 DDS Age-of-Information (AoI) Trace
@@ -206,7 +206,7 @@ ax_d.text(0.03, 0.96,
 ax_d.set_xlabel("Packet Sequence $k$")
 ax_d.set_ylabel("Age-of-Information (ms)")
 ax_d.set_title(r"ROS 2 DDS Packet Staleness", pad=9, fontweight='bold')
-ax_d.set_xlim(0, 250)
+ax_d.set_xlim(-8, 255)
 ax_d.set_ylim(0, 178)
 ax_d.grid(True, linestyle='--', alpha=0.45)
 ax_d.legend(loc="upper right", framealpha=0.95, fontsize=10.5)

@@ -108,17 +108,17 @@ ax_b.axvspan(burst_start, burst_end, facecolor='#f1c40f', alpha=0.22, hatch='//'
 max_idx = 240 + int(np.argmax(q_net[240:331]))
 peak_pct = 100.0 * (q_net[max_idx] / max(1e-6, q_phys[max_idx]))
 ax_b.annotate(f"DDS Jamming Surge\n$q_{{\\mathrm{{net}}}}$ inflates +{peak_pct:.0f}%",
-              xy=(time_vec[max_idx], q_eff[max_idx]), xytext=(9.6, 2.38),
+              xy=(time_vec[max_idx], q_eff[max_idx]), xytext=(9.3, 2.05),
               ha='center', arrowprops=dict(arrowstyle="->", color='#b7950b', lw=1.8),
-              fontsize=11.5, fontweight='bold', color='#7d6608',
+              fontsize=11.2, fontweight='bold', color='#7d6608',
               bbox=dict(boxstyle="round,pad=0.22", fc="#fef9e7", ec="#f1c40f", lw=1.2, alpha=0.96))
 
 ax_b.set_xlabel("Elapsed Flight Time (s)")
 ax_b.set_ylabel(r"Safety Margin $\hat{q}_t$ ($\mathrm{m/s^2}$)")
-ax_b.set_ylim(0, 3.25)
+ax_b.set_ylim(0, 3.65)
 ax_b.set_xlim(0, 12.0)
 ax_b.grid(True, linestyle='--', alpha=0.45)
-ax_b.legend(loc='upper left', framealpha=0.95, fontsize=10.5)
+ax_b.legend(loc='upper left', framealpha=0.95, fontsize=10.0)
 
 # Panel (c): Coverage Calibration Across Targets
 ax_c.set_title(r"Empirical Coverage", pad=10, fontweight='bold')
@@ -138,7 +138,7 @@ ax_c.plot(target_coverages, empirical_coverages, marker='s', markersize=9.5, col
 ax_c.scatter(target_coverages, [0.81, 0.81, 0.81], marker='^', color='#c0392b', s=105, zorder=6,
              label='Offline Conf. (OOD Shift)')
 
-offsets = [(-0.025, 0.016), (-0.010, -0.026), (-0.028, -0.024)]
+offsets = [(-0.020, -0.034), (-0.012, -0.030), (-0.028, -0.024)]
 for (x, y), (dx, dy) in zip(zip(target_coverages, empirical_coverages), offsets):
     ax_c.annotate(f"{y*100:.1f}%", xy=(x, y), xytext=(x + dx, y + dy),
                   fontsize=12.3, fontweight='bold', color='#1e8449',
@@ -147,9 +147,9 @@ for (x, y), (dx, dy) in zip(zip(target_coverages, empirical_coverages), offsets)
 ax_c.set_xlabel(r"Target Coverage Budget $1 - \alpha$")
 ax_c.set_ylabel(r"Empirical Coverage $1 - \bar{e}_T$")
 ax_c.set_xlim(0.87, 1.01)
-ax_c.set_ylim(0.74, 1.03)
+ax_c.set_ylim(0.72, 1.06)
 ax_c.grid(True, linestyle='--', alpha=0.45)
-ax_c.legend(loc='lower right', framealpha=0.95, fontsize=12.5)
+ax_c.legend(loc='upper left', framealpha=0.95, fontsize=10.5)
 
 ax_a.text(0.5, -0.28, "(a) Regret Convergence.", transform=ax_a.transAxes, ha='center', va='top', fontsize=17.0, fontweight='bold')
 ax_b.text(0.5, -0.28, "(b) Dual-Rate Attribution.", transform=ax_b.transAxes, ha='center', va='top', fontsize=17.0, fontweight='bold')

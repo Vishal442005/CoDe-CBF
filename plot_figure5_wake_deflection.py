@@ -2,6 +2,9 @@ import os
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.patches import Ellipse, Circle, Arc, Polygon
+from matplotlib.offsetbox import OffsetImage, AnnotationBbox
+from PIL import Image
+from scipy.ndimage import rotate
 import matplotlib.gridspec as gridspec
 
 plt.rcParams.update({
@@ -28,25 +31,14 @@ kappa_z = 2.0
 v_induced = 4.5
 v_forward = 3.5
 
+_x500_img = np.asarray(Image.open("/media/jarvis/01DB55B559EC9500/Drones/figures/archive/x500_studio.png").convert("RGBA"))
+
 def draw_drone(ax, x, y, tilt_deg=0.0, scale=1.0, body_color='#2c3e50', arm_color='#34495e', rotor_color='#e74c3c'):
-    rad = np.radians(tilt_deg)
-    cos_t, sin_t = np.cos(rad), np.sin(rad)
-    w_b, h_b = 0.32 * scale, 0.10 * scale
-    body_pts = np.array([[-w_b/2, -h_b/2], [w_b/2, -h_b/2], [w_b/2, h_b/2], [-w_b/2, h_b/2]])
-    R_mat = np.array([[cos_t, -sin_t], [sin_t, cos_t]])
-    body_rot = (R_mat @ body_pts.T).T + np.array([x, y])
-    ax.add_patch(Polygon(body_rot, facecolor=body_color, edgecolor='#1a252f', lw=1.4, zorder=8))
-    ax.add_patch(Circle((x - 0.02*sin_t, y + 0.02*cos_t), 0.06*scale, facecolor='#3498db', edgecolor='#1b4f72', lw=1.1, zorder=9))
-    arm_len = 0.44 * scale
-    for side in [-1, 1]:
-        arm_x = side * arm_len * cos_t
-        arm_y = side * arm_len * sin_t
-        ax.plot([x, x + arm_x], [y, y + arm_y], color=arm_color, lw=3.0*scale, solid_capstyle='round', zorder=7)
-        pod_center = np.array([x + arm_x, y + arm_y])
-        ax.plot([pod_center[0] - 0.03*sin_t, pod_center[0] + 0.03*sin_t],
-                [pod_center[1] + 0.03*cos_t, pod_center[1] - 0.03*cos_t], color='#1a252f', lw=2.0, zorder=8)
-        ax.add_patch(Ellipse((pod_center[0], pod_center[1]), 0.28*scale, 0.07*scale, angle=tilt_deg,
-                             facecolor=rotor_color, edgecolor='#922b21', lw=1.1, alpha=0.82, zorder=9))
+    arr = _x500_img
+    if abs(tilt_deg) > 0.5:
+        arr = np.asarray(Image.fromarray(arr).rotate(tilt_deg, resample=Image.BICUBIC, expand=True))
+    im = OffsetImage(arr, zoom=0.095 * scale)
+    ax.add_artist(AnnotationBbox(im, (x, y), frameon=False, zorder=9))
 
 # Panel (a): Hover Condition
 ax_a.set_title(r"Hover: Static Wake ($\mathbf{v}_j = \mathbf{0}$)", pad=8, fontweight='bold')
@@ -61,10 +53,10 @@ for x_pos in [-0.32, 0.0, 0.32]:
 ax_a.text(0.45, -1.05, "Downwash $\\mathbf{w}_{\\mathrm{down}}$\n($v_{\\mathrm{ind}}=4.5$ m/s)",
           color='#c0392b', fontsize=12.0, fontweight='bold', ha='left',
           bbox=dict(boxstyle="round,pad=0.20", fc="#fdfefe", ec="#e74c3c", lw=1.0, alpha=0.94))
-draw_drone(ax_a, 0, 0, tilt_deg=0.0, scale=0.9)
-ax_a.text(0.0, 0.28, "Lead UAV $j$", ha='center', va='bottom',
-          fontsize=12.8, fontweight='bold', color='#1a252f',
-          bbox=dict(boxstyle="round,pad=0.22", fc="#fdfefe", ec="#2c3e50", lw=1.1, alpha=0.95))
+draw_drone(ax_a, 0, 0.02, tilt_deg=0.0, scale=0.95)
+ax_a.text(0.0, 0.48, "Lead UAV $j$", ha='center', va='bottom',
+          fontsize=12.0, fontweight='bold', color='#1a252f',
+          bbox=dict(boxstyle="round,pad=0.20", fc="#fdfefe", ec="#2c3e50", lw=1.1, alpha=0.95), zorder=10)
 
 ax_a.set_xlim(-2.05, 2.05)
 ax_a.set_ylim(-2.05, 1.85)
@@ -102,11 +94,11 @@ ax_b.add_patch(arc)
 ax_b.text(-0.35, -0.78, rf"$\theta={theta_wake_deg:.1f}^\circ$", color='#ba4a00', fontweight='bold', fontsize=12.5, ha='center',
           bbox=dict(boxstyle="round,pad=0.20", fc="#fdf2e9", ec="#e67e22", lw=1.0, alpha=0.96))
 
-draw_drone(ax_b, 0, 0, tilt_deg=-12.0, scale=0.9)
-ax_b.annotate('', xy=(1.45, 0.0), xytext=(0.2, 0.0), arrowprops=dict(arrowstyle="-|>", color='#2980b9', lw=2.5, mutation_scale=13))
-ax_b.text(0.85, 0.20, r"$\mathbf{v}_j=3.5$ m/s", color='#1f618d', fontweight='bold', fontsize=12.8, ha='center')
-ax_b.text(-1.35, -0.22, "Wake Axis\n$\\mathbf{n}_{\\mathrm{wake}}$", color='#d35400', fontweight='bold', fontsize=12.5, ha='center',
-          bbox=dict(boxstyle="round,pad=0.22", fc="#fdf2e9", ec="#d35400", lw=1.0, alpha=0.95))
+draw_drone(ax_b, 0, 0.02, tilt_deg=-12.0, scale=0.95)
+ax_b.annotate('', xy=(1.55, 0.02), xytext=(0.45, 0.02), arrowprops=dict(arrowstyle="-|>", color='#2980b9', lw=2.5, mutation_scale=13))
+ax_b.text(1.05, 0.25, r"$\mathbf{v}_j=3.5$ m/s", color='#1f618d', fontweight='bold', fontsize=12.0, ha='center')
+ax_b.text(-1.38, -0.30, "Wake Axis\n$\\mathbf{n}_{\\mathrm{wake}}$", color='#d35400', fontweight='bold', fontsize=11.5, ha='center',
+          bbox=dict(boxstyle="round,pad=0.20", fc="#fdf2e9", ec="#d35400", lw=1.0, alpha=0.95), zorder=10)
 
 ax_b.set_xlim(-2.05, 2.05)
 ax_b.set_ylim(-2.05, 1.85)
@@ -139,9 +131,9 @@ ax_c.annotate(rf"Speed: $3.5$ m/s" "\n" rf"$\theta={theta_wake_deg:.1f}^\circ$",
 ax_c.set_xlabel(r"Horizontal Speed $\|\mathbf{v}_h\|$ (m/s)")
 ax_c.set_ylabel(r"Deflection Angle $\theta_{\mathrm{wake}}$ (deg)")
 ax_c.set_xlim(0, 8.0)
-ax_c.set_ylim(0, 58)
+ax_c.set_ylim(0, 62)
 ax_c.grid(True, linestyle='--', alpha=0.45)
-ax_c.legend(loc='lower right', framealpha=0.95, fontsize=11.3)
+ax_c.legend(loc='lower right', framealpha=0.95, fontsize=9.6)
 
 # Panel (d): Barrier Margin h_ij along Trailing Path
 ax_d.set_title(r"Barrier $h_{ij}$ ($\Delta z = -1.2$ m)", pad=8, fontweight='bold')
@@ -165,15 +157,15 @@ ax_d.fill_between(x_eval, h_static, h_dynamic, where=hazard_mask,
                  color='#f39c12', hatch='//', edgecolor='#d35400', alpha=0.35, label='Missed Hazard')
 
 ax_d.annotate("Critical Wake Deficit\nStatic $>0$ | Dynamic $<0$",
-              xy=(-0.55, -0.05), xytext=(-2.35, 2.05),
+              xy=(-0.55, -0.05), xytext=(-2.40, 2.55),
               arrowprops=dict(arrowstyle="->", color='#d35400', lw=1.8),
-              fontsize=12.0, fontweight='bold', color='#ba4a00',
-              bbox=dict(boxstyle="round,pad=0.24", fc="#fdf2e9", ec="#e67e22", lw=1.1, alpha=0.96))
+              fontsize=11.5, fontweight='bold', color='#ba4a00',
+              bbox=dict(boxstyle="round,pad=0.22", fc="#fdf2e9", ec="#e67e22", lw=1.1, alpha=0.96))
 
 ax_d.set_xlabel(r"Relative Offset $\Delta x_{ij}$ (m)")
 ax_d.set_ylabel(r"Barrier Value $h_{ij}$")
 ax_d.set_xlim(-2.5, 2.0)
-ax_d.set_ylim(-1.2, 5.1)
+ax_d.set_ylim(-1.2, 5.4)
 ax_d.grid(True, linestyle='--', alpha=0.45)
 ax_d.legend(loc='upper right', framealpha=0.95, fontsize=11.3)
 

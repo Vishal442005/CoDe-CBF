@@ -25,25 +25,15 @@ loader = RealAerodynamicDataLoader("/media/jarvis/01DB55B559EC9500/Drones/data")
 df = pd.read_csv("/media/jarvis/01DB55B559EC9500/Drones/data/processed/tier_a_1000_benchmark_results.csv")
 
 
+from matplotlib.offsetbox import OffsetImage, AnnotationBbox
+from PIL import Image
+_x500_img = np.asarray(Image.open("/media/jarvis/01DB55B559EC9500/Drones/figures/archive/x500_studio.png").convert("RGBA"))
+
 def draw_drone(ax, x, y, tilt_deg=0.0, scale=1.0, body_color='#2c3e50', arm_color='#34495e', rotor_color='#e74c3c'):
-    rad = np.radians(tilt_deg)
-    cos_t, sin_t = np.cos(rad), np.sin(rad)
-    w_b, h_b = 0.28 * scale, 0.08 * scale
-    body_pts = np.array([[-w_b/2, -h_b/2], [w_b/2, -h_b/2], [w_b/2, h_b/2], [-w_b/2, h_b/2]])
-    R_mat = np.array([[cos_t, -sin_t], [sin_t, cos_t]])
-    body_rot = (R_mat @ body_pts.T).T + np.array([x, y])
-    ax.add_patch(Polygon(body_rot, facecolor=body_color, edgecolor='#1a252f', lw=1.3, zorder=8))
-    ax.add_patch(Circle((x, y), 0.05 * scale, facecolor='#3498db', edgecolor='#1b4f72', lw=1.1, zorder=9))
-    arm_len = 0.38 * scale
-    for side in [-1, 1]:
-        arm_x = side * arm_len * cos_t
-        arm_y = side * arm_len * sin_t
-        ax.plot([x, x + arm_x], [y, y + arm_y], color=arm_color, lw=2.8 * scale, solid_capstyle='round', zorder=7)
-        pod_center = np.array([x + arm_x, y + arm_y])
-        ax.plot([pod_center[0] - 0.025 * sin_t, pod_center[0] + 0.025 * sin_t],
-                [pod_center[1] + 0.025 * cos_t, pod_center[1] - 0.025 * cos_t], color='#1a252f', lw=2.0, zorder=8)
-        ax.add_patch(Ellipse((pod_center[0], pod_center[1]), 0.24 * scale, 0.06 * scale, angle=tilt_deg,
-                             facecolor=rotor_color, edgecolor='#922b21', lw=1.1, alpha=0.82, zorder=9))
+    arr = _x500_img
+    if abs(tilt_deg) > 0.5:
+        arr = np.asarray(Image.fromarray(arr).rotate(tilt_deg, resample=Image.BICUBIC, expand=True))
+    ax.add_artist(AnnotationBbox(OffsetImage(arr, zoom=0.085 * scale), (x, y), frameon=False, zorder=9))
 
 
 # =============================================================================
@@ -148,7 +138,7 @@ ax_t2.annotate(f"CoDe-CBF Safe\n($d_{{\\min}}={res3_c['min_distance_m']:.2f}$ m,
                fontsize=11.5, fontweight='bold', color='#1e8449',
                bbox=dict(boxstyle="round,pad=0.22", fc="#eafaf1", ec="#27ae60", lw=1.1, alpha=0.96), zorder=10)
 
-min_zn_idx = int(np.argmin(p2_n[:, 2]))
+min_zn_idx = int(np.argmin(np.abs(p2_n[:, 1] - 0.25)))
 ax_t2.annotate(f"Nominal Wake Drop\n$-4.24\\,\\mathrm{{m/s^2}}$ Shock",
                xy=(p2_n[min_zn_idx, 1], p2_n[min_zn_idx, 2]), xytext=(0.6, 0.68),
                arrowprops=dict(arrowstyle="->", color='#c0392b', lw=1.7),
@@ -157,7 +147,7 @@ ax_t2.annotate(f"Nominal Wake Drop\n$-4.24\\,\\mathrm{{m/s^2}}$ Shock",
 
 ax_t2.set_xlabel("Streamwise Direction $y$ (m)")
 ax_t2.set_ylabel("Altitude $z$ (m)")
-ax_t2.set_xlim(-4.2, 4.6)
+ax_t2.set_xlim(-4.2, 5.1)
 ax_t2.set_ylim(0.45, 3.15)
 ax_t2.grid(True, linestyle='--', alpha=0.45)
 ax_t2.legend(loc="upper right", framealpha=0.95, fontsize=10.6)
