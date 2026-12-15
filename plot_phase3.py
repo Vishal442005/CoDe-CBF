@@ -48,7 +48,7 @@ cfg2 = ScenarioGenerator.get_scenario(2, seed=10)
 sim2 = MultiUAVSwarmSimulator(cfg2, controller_type="code_cbf", data_loader=loader)
 res2 = sim2.run_simulation(max_steps=450, wind_offset=100)
 
-ax_t1.set_title(r"4-UAV Circle Swap (Vortex Avoidance)", pad=9, fontweight='bold')
+ax_t1.set_title(r"4-UAV Circle Swap (Vortex Evasion)", pad=10, fontsize=15.5, fontweight='bold')
 uav_colors = ['#1f77b4', '#27ae60', '#e67e22', '#8e44ad']
 uav_labels = [r'UAV 1 (E$\to$W)', r'UAV 2 (N$\to$S)', r'UAV 3 (W$\to$E)', r'UAV 4 (S$\to$N)']
 
@@ -83,8 +83,8 @@ ax_t1.annotate(f"Central Vortex\n$d_{{\\min}} = {res2['min_distance_m']:.2f}\\,\
 all_pts2 = np.vstack([np.array(ag.pos_history)[:, :2] for ag in sim2.agents.values()])
 x2_min, y2_min = all_pts2.min(axis=0) - 0.85
 x2_max, y2_max = all_pts2.max(axis=0) + 0.85
-ax_t1.set_xlabel("Lateral Coordinate $x$ (m)")
-ax_t1.set_ylabel("Longitudinal Coordinate $y$ (m)")
+ax_t1.set_xlabel("East Coordinate $x$ (m)", fontsize=15.5)
+ax_t1.set_ylabel("North Coordinate $y$ (m)", fontsize=15.5)
 ax_t1.set_xlim(min(-3.8, x2_min), max(3.8, x2_max))
 ax_t1.set_ylim(min(-3.8, y2_min), max(3.8, y2_max))
 ax_t1.set_aspect('equal')

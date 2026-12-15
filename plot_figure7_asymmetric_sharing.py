@@ -101,7 +101,7 @@ ax_b.grid(True, linestyle='--', alpha=0.45)
 ax_b.legend(loc='lower left', framealpha=0.95, fontsize=9.8, ncol=2, columnspacing=0.6)
 
 # Panel (c): Real Simulated Separation Distance Under RF Jamming AoI
-ax_c.set_title(r"Real Encounter Under 250 ms RF Jamming", pad=8, fontweight='bold')
+ax_c.set_title(r"Encounter Under 250 ms RF Jamming", pad=10, fontsize=15.5, fontweight='bold')
 d_code = np.array(sim_code.agents[1].min_dist_history)
 d_off = np.array(sim_off.agents[1].min_dist_history)
 t_c = np.arange(len(d_code)) * 0.02
@@ -132,7 +132,7 @@ ax_c.annotate(f"{off_tag}\n$d_{{\\min}}={d_off.min():.2f}$ m",
               bbox=dict(boxstyle="round,pad=0.20", fc="#fdedec", ec="#e74c3c", lw=1.0, alpha=0.95))
 
 ax_c.set_xlabel("Elapsed Flight Time (s)")
-ax_c.set_ylabel(r"Separation Distance $d_{ij}(t)$ (m)")
+ax_c.set_ylabel(r"Separation $d_{ij}(t)$ (m)", fontsize=15.5)
 ax_c.set_xlim(0, 4.8)
 ax_c.set_ylim(0.0, 4.0)
 ax_c.grid(True, linestyle='--', alpha=0.45)
