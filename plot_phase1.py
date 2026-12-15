@@ -57,7 +57,7 @@ v_peak = v_wind[387]
 speed_peak = v_horiz[387]
 ax_a.plot(t_peak, v_peak, 'o', color='#c0392b', markersize=8, zorder=6)
 ax_a.annotate(f'Peak Gust: {v_peak:.2f} m/s\n($I_u = 22.8\%$)',
-              xy=(t_peak, v_peak), xytext=(3.8, 6.7),
+              xy=(t_peak, v_peak), xytext=(2.8, 6.2),
               arrowprops=dict(arrowstyle="->", color='#c0392b', lw=1.7),
               fontsize=12.0, fontweight='bold', color='#922b21',
               bbox=dict(boxstyle="round,pad=0.24", fc="#fdedec", ec="#e74c3c", lw=1.2, alpha=0.96))
@@ -66,7 +66,7 @@ ax_a.axhline(0, color='gray', lw=0.9, ls=':')
 ax_a.set_xlabel("Flight Time (s)")
 ax_a.set_ylabel("Wind Velocity (m/s)")
 ax_a.set_title(r"3D Sonic Anemometer Wind (NREL)", pad=9, fontweight='bold')
-ax_a.set_ylim(-6.8, 14.5)
+ax_a.set_ylim(-6.8, 16.5)
 ax_a.set_xlim(0, 10.0)
 ax_a.grid(True, linestyle='--', alpha=0.45)
 ax_a.legend(loc="upper left", bbox_to_anchor=(0.01, 0.99), framealpha=0.95, fontsize=11.0, ncol=3, columnspacing=0.8, handlelength=1.4)

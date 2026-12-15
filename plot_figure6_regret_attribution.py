@@ -68,19 +68,11 @@ ax_a.plot(time_vec, theoretical_bound, color='#c0392b', ls='--', lw=1.9)
 ax_a.plot(time_vec, -theoretical_bound, color='#c0392b', ls='--', lw=1.9)
 ax_a.axhline(0.0, color='gray', lw=1.2, ls=':')
 
-regret_box = FancyBboxPatch(
-    (0.30, 0.165), 0.62, 0.135,
-    boxstyle="round,pad=0.02,rounding_size=0.025",
-    transform=ax_a.transAxes,
-    fc="#eafaf1", ec="#27ae60", lw=1.2, alpha=0.96, zorder=4,
-)
-ax_a.add_patch(regret_box)
-ax_a.text(0.61, 0.260, "Provable Sub-Linear Convergence",
+ax_a.text(0.55, 0.225,
+          "Provable Sub-Linear Convergence\n" + r"$\lim_{t \to \infty}\,(1/t)\,\mathcal{R}_t = 0$",
           transform=ax_a.transAxes, va='center', ha='center',
-          fontsize=11.9, fontweight='bold', color='#145a32', zorder=5)
-ax_a.text(0.61, 0.195, r"$\lim_{t \to \infty}\,(1/t)\,\mathcal{R}_t = 0$",
-          transform=ax_a.transAxes, va='center', ha='center',
-          fontsize=11.9, fontweight='bold', color='#145a32', zorder=5)
+          fontsize=10.8, fontweight='bold', color='#145a32', linespacing=1.45,
+          bbox=dict(boxstyle="round,pad=0.30", fc="#eafaf1", ec="#27ae60", lw=1.2, alpha=0.96), zorder=5)
 
 ax_a.set_xlabel("Elapsed Flight Time (s)")
 ax_a.set_ylabel(r"Avg. Regret $\frac{1}{t}\sum (e_k - \alpha)$")

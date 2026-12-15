@@ -83,7 +83,7 @@ def main():
     ell = Ellipse((6.85, 2.35), width=4.2, height=2.75, angle=14,
                   fc="#dcfce7", ec="#16a34a", ls="-.", lw=1.8, alpha=0.50, zorder=2)
     ax_a.add_patch(ell)
-    ax_a.text(7.05, 0.78, r"Safe Set $h_{ij}(p_i,\hat{p}_j,\hat{v}_j)\geq 0$",
+    ax_a.text(7.05, 0.56, r"Safe Set $h_{ij}(p_i,\hat{p}_j,\hat{v}_j)\geq 0$",
               ha="center", va="center", fontsize=9.8, fontweight="bold", color="#166534", zorder=5)
 
     # Real x500 drones
@@ -98,14 +98,14 @@ def main():
                   arrowprops=dict(arrowstyle="-|>", lw=2.2, color="#1d4ed8"))
     ax_a.text(4.60, 5.98, r"$v_j$", fontsize=11.0, fontweight="bold", color="#1d4ed8")
 
-    ax_a.text(6.55, 3.88, r"Ego UAV $i$ ($u_i^*$)", ha="center", va="center",
+    ax_a.text(6.85, 3.72, r"Ego UAV $i$ ($u_i^*$)", ha="center", va="center",
               fontsize=11.0, fontweight="bold", color="#065f46",
               bbox=dict(boxstyle="round,pad=0.22", fc="#d1fae5", ec="#10b981", lw=1.0))
 
     # Wireless DDS AoI link between drones
     ax_a.annotate("", xy=(6.2, 3.15), xytext=(3.65, 5.05),
                   arrowprops=dict(arrowstyle="<->", lw=2.0, ls=":", color="#7c3aed"))
-    ax_a.text(5.45, 4.45, "ROS 2 DDS Link\n" + r"AoI $\tau_{ij}\in[20,260]$ ms" + "\n" + r"$(\hat{p}_j, \hat{v}_j)$ Stale",
+    ax_a.text(5.75, 5.30, "ROS 2 DDS Link\n" + r"AoI $\tau_{ij}\in[20,260]$ ms" + "\n" + r"$(\hat{p}_j, \hat{v}_j)$ Stale",
               ha="center", va="center", fontsize=9.4, fontweight="bold", color="#5b21b6",
               bbox=dict(boxstyle="round,pad=0.24", fc="#f3e8ff", ec="#8b5cf6", lw=1.1), zorder=7)
 
