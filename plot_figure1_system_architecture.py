@@ -18,6 +18,7 @@ from matplotlib.gridspec import GridSpec
 
 REPO = "/media/jarvis/01DB55B559EC9500/Drones"
 DRONE_PNG = os.path.join(REPO, "figures/archive/x500_studio.png")
+GAZEBO_ENC_PNG = "/tmp/gazebo_previews/raw_encounter.png"
 OUT_1 = os.path.join(REPO, "figures/figure1_system_architecture_and_pipeline.pdf")
 OUT_2 = os.path.join(REPO, "manuscript/figures/figure1_system_architecture_and_pipeline.pdf")
 
@@ -61,60 +62,72 @@ def main():
     gs = GridSpec(1, 3, width_ratios=[1.15, 1.0, 1.05], wspace=0.14)
 
     # =========================================================================
-    # PANEL (a): Real Quadrotor Encounter + Wake Cone + Wind + Stale DDS AoI
+    # PANEL (a): Real Gazebo Harmonic (ogre2) Encounter + Wake + Wind + DDS AoI
     # =========================================================================
     ax_a = fig.add_subplot(gs[0, 0])
+    enc_full = np.asarray(Image.open(GAZEBO_ENC_PNG).convert("RGB"))
+    # Crop slightly on sides (120..1500 of 1600) so aspect matches Panel (a) cleanly
+    enc_crop = enc_full[:, 100:1500, :]
+    ax_a.imshow(enc_crop, extent=[0, 10, 0, 7.2], aspect="auto", zorder=0)
     ax_a.set_xlim(0, 10); ax_a.set_ylim(0, 7.2)
     ax_a.axis("off")
 
-    # Soft sky/arena backdrop
-    bg_a = FancyBboxPatch((0.15, 0.2), 9.7, 6.8, boxstyle="round,pad=0.05,rounding_size=0.25",
-                          fc="#f8fafc", ec="#cbd5e1", lw=1.4, zorder=0)
+    # Border frame around Gazebo render
+    bg_a = FancyBboxPatch((0.04, 0.04), 9.92, 7.12, boxstyle="round,pad=0.02,rounding_size=0.12",
+                          fc="none", ec="#94a3b8", lw=1.4, zorder=8)
     ax_a.add_patch(bg_a)
 
+    # Neighbor UAV j in cropped image (~x=2.45, y=6.15); Ego UAV i (~x=7.75, y=3.05)
     # Tilted rotor wake cone behind/below Neighbor UAV j
-    wake_poly = Polygon([[2.7, 5.15], [1.6, 1.55], [4.5, 2.05]], closed=True,
-                        fc="#fed7aa", ec="#ea580c", ls="--", lw=1.5, alpha=0.55, zorder=2)
+    wake_poly = Polygon([[2.35, 6.00], [0.85, 2.90], [3.15, 2.65]], closed=True,
+                        fc="#ff8c1a", ec="#c85a00", ls="--", lw=1.6, alpha=0.28, zorder=2)
     ax_a.add_patch(wake_poly)
-    ax_a.text(2.75, 2.55, "Tilted Wake\n" + r"$-4.24\ \mathrm{m/s^2}$" + "\n" + r"$E_j(\hat{v}_j)$",
-              ha="center", va="center", fontsize=9.8, fontweight="bold", color="#9a3412", zorder=5)
+    ax_a.plot([2.35, 0.85, 3.15, 2.35], [6.00, 2.90, 2.65, 6.00],
+              color="#b84a00", ls="--", lw=1.5, zorder=3)
+    ax_a.text(2.00, 3.70, "Tilted Wake\n" + r"$-4.24\ \mathrm{m/s^2}$" + "\n" + r"$E_j(\hat{v}_j)$",
+              ha="center", va="center", fontsize=9.8, fontweight="bold", color="#7a2e00",
+              bbox=dict(boxstyle="round,pad=0.22", fc="#fff3e6", ec="#d97706", lw=1.0, alpha=0.92), zorder=5)
 
     # Anisotropic safety ellipsoid around Ego UAV i
-    ell = Ellipse((6.85, 2.35), width=4.2, height=2.75, angle=14,
-                  fc="#dcfce7", ec="#16a34a", ls="-.", lw=1.8, alpha=0.50, zorder=2)
+    ell = Ellipse((7.75, 2.95), width=3.15, height=2.15, angle=-8,
+                  fc="#10b981", ec="#047857", ls="-.", lw=1.8, alpha=0.16, zorder=2)
     ax_a.add_patch(ell)
-    ax_a.text(7.05, 0.56, r"Safe Set $h_{ij}(p_i,\hat{p}_j,\hat{v}_j)\geq 0$",
-              ha="center", va="center", fontsize=9.8, fontweight="bold", color="#166534", zorder=5)
-
-    # Real x500 drones
-    add_drone(ax_a, drone_img, (2.65, 5.25), zoom=0.165, flip=False)
-    add_drone(ax_a, drone_img, (6.85, 2.40), zoom=0.175, flip=True)
+    ax_a.add_patch(Ellipse((7.75, 2.95), width=3.15, height=2.15, angle=-8,
+                           fc="none", ec="#047857", ls="-.", lw=1.9, zorder=4))
+    ax_a.text(7.55, 1.35, r"Safe Set $h_{ij}(p_i,\hat{p}_j,\hat{v}_j)\geq 0$",
+              ha="center", va="center", fontsize=9.5, fontweight="bold", color="#065f46",
+              bbox=dict(boxstyle="round,pad=0.20", fc="#ffffff", ec="#10b981", lw=1.0, alpha=0.92), zorder=5)
 
     # Labels for UAV j and UAV i
-    ax_a.text(2.65, 6.58, r"Neighbor UAV $j$", ha="center", va="center",
-              fontsize=11.0, fontweight="bold", color="#1e40af",
-              bbox=dict(boxstyle="round,pad=0.22", fc="#dbeafe", ec="#3b82f6", lw=1.0))
-    ax_a.annotate("", xy=(5.15, 5.65), xytext=(4.05, 5.65),
-                  arrowprops=dict(arrowstyle="-|>", lw=2.2, color="#1d4ed8"))
-    ax_a.text(4.60, 5.98, r"$v_j$", fontsize=11.0, fontweight="bold", color="#1d4ed8")
+    ax_a.text(2.45, 6.82, r"Neighbor UAV $j$", ha="center", va="center",
+              fontsize=10.8, fontweight="bold", color="#1e40af",
+              bbox=dict(boxstyle="round,pad=0.22", fc="#e8f1ff", ec="#2563eb", lw=1.2), zorder=7)
+    ax_a.annotate("", xy=(4.45, 6.22), xytext=(3.30, 6.22),
+                  arrowprops=dict(arrowstyle="-|>", lw=2.2, color="#1d4ed8"), zorder=6)
+    ax_a.text(3.92, 6.48, r"$v_j$", fontsize=11.0, fontweight="bold", color="#1d4ed8", zorder=7)
 
-    ax_a.text(6.85, 3.72, r"Ego UAV $i$ ($u_i^*$)", ha="center", va="center",
-              fontsize=11.0, fontweight="bold", color="#065f46",
-              bbox=dict(boxstyle="round,pad=0.22", fc="#d1fae5", ec="#10b981", lw=1.0))
+    ax_a.text(7.00, 4.22, r"Ego UAV $i$ ($u_i^*$)", ha="center", va="center",
+              fontsize=10.8, fontweight="bold", color="#065f46",
+              bbox=dict(boxstyle="round,pad=0.22", fc="#ecfdf5", ec="#059669", lw=1.2), zorder=7)
 
     # Wireless DDS AoI link between drones
-    ax_a.annotate("", xy=(6.2, 3.15), xytext=(3.65, 5.05),
-                  arrowprops=dict(arrowstyle="<->", lw=2.0, ls=":", color="#7c3aed"))
-    ax_a.text(5.75, 5.30, "ROS 2 DDS Link\n" + r"AoI $\tau_{ij}\in[20,260]$ ms" + "\n" + r"$(\hat{p}_j, \hat{v}_j)$ Stale",
-              ha="center", va="center", fontsize=9.4, fontweight="bold", color="#5b21b6",
-              bbox=dict(boxstyle="round,pad=0.24", fc="#f3e8ff", ec="#8b5cf6", lw=1.1), zorder=7)
+    ax_a.annotate("", xy=(6.70, 3.45), xytext=(3.15, 5.75),
+                  arrowprops=dict(arrowstyle="<->", lw=2.1, ls="--", color="#7c3aed"), zorder=6)
+    ax_a.text(5.40, 5.15, "ROS 2 DDS Link\n" + r"AoI $\tau_{ij}\in[20,260]$ ms" + "\n" + r"$(\hat{p}_j, \hat{v}_j)$ Stale",
+              ha="center", va="center", fontsize=9.4, fontweight="bold", color="#4c1d95",
+              bbox=dict(boxstyle="round,pad=0.24", fc="#f5f3ff", ec="#7c3aed", lw=1.2, alpha=0.95), zorder=7)
 
     # Wind gust arrows
-    for yy in (3.6, 4.1):
-        ax_a.annotate("", xy=(9.45, yy), xytext=(8.15, yy - 0.15),
-                      arrowprops=dict(arrowstyle="-|>", lw=1.9, color="#0284c7"))
-    ax_a.text(8.8, 4.45, "3D Wind Gust\n" + r"$w_i(t)$ (NREL)", ha="center", va="center",
-              fontsize=9.3, fontweight="bold", color="#0369a1")
+    for yy in (3.50, 3.92):
+        ax_a.annotate("", xy=(9.75, yy), xytext=(8.75, yy - 0.14),
+                      arrowprops=dict(arrowstyle="-|>", lw=2.0, color="#0284c7"), zorder=6)
+    ax_a.text(9.18, 4.65, "3D Wind\n" + r"$w_i(t)$", ha="center", va="center",
+              fontsize=9.3, fontweight="bold", color="#0c4a6e",
+              bbox=dict(boxstyle="round,pad=0.18", fc="#e0f2fe", ec="#0284c7", lw=1.0, alpha=0.92), zorder=7)
+
+    ax_a.text(0.25, 0.25, "Gazebo Harmonic (ogre2) · gz_x500", ha="left", va="bottom",
+              fontsize=8.2, color="#1f2937",
+              bbox=dict(boxstyle="round,pad=0.18", fc="#ffffff", ec="#9ca3af", lw=0.7, alpha=0.85), zorder=7)
 
     ax_a.set_title("Cyber-Physical Multi-UAV Encounter", pad=8, fontweight="bold")
     ax_a.text(0.5, -0.09, "(a) Physical Wake, Wind & Stale DDS.", transform=ax_a.transAxes,

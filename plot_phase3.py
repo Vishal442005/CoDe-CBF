@@ -37,12 +37,50 @@ def draw_drone(ax, x, y, tilt_deg=0.0, scale=1.0, body_color='#2c3e50', arm_colo
 
 
 # =============================================================================
-# PART 1: Figure 4: Multi-UAV Trajectory Profiles
+# PART 1: Figure 4: Multi-UAV Trajectory Profiles (Gazebo 3D + XY + Y-Z)
 # =============================================================================
-fig_traj = plt.figure(figsize=(11.4, 5.0), dpi=300)
-gs_traj = gridspec.GridSpec(1, 2, width_ratios=[1.0, 1.12], wspace=0.30)
-ax_t1 = fig_traj.add_subplot(gs_traj[0, 0])
-ax_t2 = fig_traj.add_subplot(gs_traj[0, 1])
+fig_traj = plt.figure(figsize=(11.4, 8.1), dpi=300)
+gs_traj = gridspec.GridSpec(2, 2, height_ratios=[0.95, 1.0], hspace=0.46, wspace=0.30)
+ax_gz = fig_traj.add_subplot(gs_traj[0, :])
+ax_t1 = fig_traj.add_subplot(gs_traj[1, 0])
+ax_t2 = fig_traj.add_subplot(gs_traj[1, 1])
+
+# Top banner: Real Gazebo Harmonic (ogre2) 3D 4-UAV Circle Swap
+_gz4 = np.asarray(Image.open("/tmp/gazebo_previews/raw_swap_4uav.png").convert("RGB"))
+_gz4_crop = _gz4[40:630, 50:1550, :]
+_h4, _w4, _ = _gz4_crop.shape
+ax_gz.imshow(_gz4_crop, extent=[0, _w4, _h4, 0], aspect="equal")
+ax_gz.set_xlim(0, _w4); ax_gz.set_ylim(_h4, 0)
+ax_gz.axis("off")
+ax_gz.set_title(r"Gazebo Harmonic ($\mathtt{ogre2}$) 3D View: 4-UAV Circle Swap", pad=7, fontsize=16.0, fontweight='bold')
+
+# Central vortex ring + curved trajectory arrows
+ax_gz.add_patch(Ellipse((750, 390), width=230, height=130, facecolor="#ef4444", edgecolor="#b91c1c",
+                        alpha=0.14, ls="--", lw=2.0, zorder=3))
+ax_gz.add_patch(Ellipse((750, 390), width=230, height=130, facecolor="none", edgecolor="#b91c1c",
+                        ls="--", lw=2.0, zorder=4))
+for dx, dy, lbl, ec, fc in [
+    (485, 123, "UAV 1", "#1d4ed8", "#dbeafe"),
+    (1090, 215, "UAV 2", "#047857", "#d1fae5"),
+    (620, 270, "UAV 3", "#b45309", "#fef3c7"),
+    (865, 90, "UAV 4", "#6d28d9", "#ede9fe"),
+]:
+    ax_gz.text(dx, dy, lbl, ha="center", va="center", fontsize=11.5, fontweight="bold", color=ec,
+               bbox=dict(boxstyle="round,pad=0.22", fc=fc, ec=ec, lw=1.3), zorder=7)
+for p0, p1, col, cs in [
+    ((500, 195), (1000, 420), "#2563eb", "arc3,rad=0.22"),
+    ((1060, 285), (510, 390), "#059669", "arc3,rad=0.22"),
+    ((620, 365), (850, 180), "#d97706", "arc3,rad=-0.25"),
+    ((860, 160), (650, 405), "#7c3aed", "arc3,rad=-0.25"),
+]:
+    ax_gz.annotate("", xy=p1, xytext=p0,
+                   arrowprops=dict(arrowstyle="-|>,head_width=0.38,head_length=0.58",
+                                   color=col, lw=2.3, connectionstyle=cs, alpha=0.88), zorder=5)
+ax_gz.text(750, 520, r"Central Vortex Passage ($d_{\min}=0.88\;\mathrm{m} > r_{\mathrm{safe}}$)",
+           ha="center", va="center", fontsize=12.0, fontweight="bold", color="#7f1d1d",
+           bbox=dict(boxstyle="round,pad=0.28", fc="#fef2f2", ec="#dc2626", alpha=0.94, lw=1.3), zorder=7)
+ax_gz.text(0.5, -0.10, "(a) Gazebo 3D 4-UAV Circle Swap.", transform=ax_gz.transAxes,
+           ha="center", va="top", fontsize=16.5, fontweight='bold')
 
 cfg2 = ScenarioGenerator.get_scenario(2, seed=10)
 sim2 = MultiUAVSwarmSimulator(cfg2, controller_type="code_cbf", data_loader=loader)
@@ -75,10 +113,10 @@ for idx, (a_id, agent) in enumerate(sim2.agents.items()):
     ax_t1.add_patch(Circle((p_crit[0], p_crit[1]), 0.40, facecolor=col, alpha=0.14, edgecolor=col, ls='--', lw=1.4))
 
 ax_t1.annotate(f"Central Vortex\n$d_{{\\min}} = {res2['min_distance_m']:.2f}\\,\\mathrm{{m}} > r_{{\\mathrm{{safe}}}}$",
-               xy=(0.0, 0.0), xytext=(0.65, -2.65),
+               xy=(0.0, 0.0), xytext=(0.45, 2.35),
                arrowprops=dict(arrowstyle="->", color='#2c3e50', lw=1.7),
-               fontsize=12.0, fontweight='bold', color='#1a252f',
-               bbox=dict(boxstyle="round,pad=0.26", fc="#eafaf1", ec="#27ae60", lw=1.2, alpha=0.96))
+               fontsize=11.0, fontweight='bold', color='#1a252f',
+               bbox=dict(boxstyle="round,pad=0.22", fc="#eafaf1", ec="#27ae60", lw=1.2, alpha=0.96))
 
 all_pts2 = np.vstack([np.array(ag.pos_history)[:, :2] for ag in sim2.agents.values()])
 x2_min, y2_min = all_pts2.min(axis=0) - 0.85
@@ -152,10 +190,10 @@ ax_t2.set_ylim(0.45, 3.15)
 ax_t2.grid(True, linestyle='--', alpha=0.45)
 ax_t2.legend(loc="upper right", framealpha=0.95, fontsize=10.6)
 
-ax_t1.text(0.5, -0.30, "(a) 4-UAV Circle Swap.", transform=ax_t1.transAxes, ha='center', va='top', fontsize=17.5, fontweight='bold')
-ax_t2.text(0.5, -0.30, "(b) Stacked Wake Evasion.", transform=ax_t2.transAxes, ha='center', va='top', fontsize=17.5, fontweight='bold')
+ax_t1.text(0.5, -0.32, "(b) XY Vortex Evasion.", transform=ax_t1.transAxes, ha='center', va='top', fontsize=16.5, fontweight='bold')
+ax_t2.text(0.5, -0.32, "(c) Stacked Wake Evasion.", transform=ax_t2.transAxes, ha='center', va='top', fontsize=16.5, fontweight='bold')
 
-fig_traj.subplots_adjust(top=0.90, bottom=0.25, left=0.095, right=0.97, wspace=0.30)
+fig_traj.subplots_adjust(top=0.93, bottom=0.14, left=0.095, right=0.97, hspace=0.46, wspace=0.30)
 for fig4_path in [
     "/media/jarvis/01DB55B559EC9500/Drones/figures/figure4_multi_uav_trajectory_profiles.pdf",
     "/media/jarvis/01DB55B559EC9500/Drones/manuscript/figures/figure4_multi_uav_trajectory_profiles.pdf",

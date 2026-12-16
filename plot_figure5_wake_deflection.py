@@ -31,18 +31,22 @@ kappa_z = 2.0
 v_induced = 4.5
 v_forward = 3.5
 
-_x500_img = np.asarray(Image.open("/media/jarvis/01DB55B559EC9500/Drones/figures/archive/x500_studio.png").convert("RGBA"))
+_wake_hover_img = np.asarray(Image.open("/tmp/gazebo_previews/raw_wake_hover.png").convert("RGB"))
+_wake_tilt_img = np.asarray(Image.open("/tmp/gazebo_previews/raw_wake_tilt.png").convert("RGB"))
 
-def draw_drone(ax, x, y, tilt_deg=0.0, scale=1.0, body_color='#2c3e50', arm_color='#34495e', rotor_color='#e74c3c'):
-    arr = _x500_img
-    if abs(tilt_deg) > 0.5:
-        arr = np.asarray(Image.fromarray(arr).rotate(tilt_deg, resample=Image.BICUBIC, expand=True))
-    im = OffsetImage(arr, zoom=0.095 * scale)
-    ax.add_artist(AnnotationBbox(im, (x, y), frameon=False, zorder=9))
+def add_gazebo_bg(ax, img_arr, cx, cy):
+    # Crop 720x685 window so (cx, cy) maps to (0, 0.02) in [-2.05, 2.05] x [-2.05, 1.85]
+    # Note: 0.02 is (1.85 - 0.02)/3.90 = 0.469 from top -> top = cy - 0.469*H_crop
+    h_crop, w_crop = 640, 672
+    x0 = max(0, min(img_arr.shape[1] - w_crop, int(cx - w_crop * 0.50)))
+    y0 = max(0, min(img_arr.shape[0] - h_crop, int(cy - h_crop * 0.469)))
+    crop = img_arr[y0:y0 + h_crop, x0:x0 + w_crop, :]
+    ax.imshow(crop, extent=[-2.05, 2.05, -2.05, 1.85], aspect="equal", alpha=0.92, zorder=0)
 
 # Panel (a): Hover Condition
 ax_a.set_title(r"Hover: Static Wake ($\mathbf{v}_j = \mathbf{0}$)", pad=8, fontweight='bold')
-ax_a.add_patch(Circle((0, 0), r_safe, fill=False, edgecolor='#7f8c8d', linestyle='--', lw=2.0, label=r'Isotropic ($r_{\mathrm{safe}}=0.8$ m)'))
+add_gazebo_bg(ax_a, _wake_hover_img, 450, 265)
+ax_a.add_patch(Circle((0, 0), r_safe, fill=False, edgecolor='#475569', linestyle='--', lw=2.0, label=r'Isotropic ($r_{\mathrm{safe}}=0.8$ m)'))
 ax_a.add_patch(Ellipse((0, 0), width=2*r_safe, height=2*kappa_z*r_safe, angle=0,
                        facecolor='#e74c3c', alpha=0.22, edgecolor='#c0392b', lw=2.2, label=r'Static ($\kappa_z=2.0$)'))
 
@@ -53,9 +57,8 @@ for x_pos in [-0.32, 0.0, 0.32]:
 ax_a.text(0.45, -1.05, "Downwash $\\mathbf{w}_{\\mathrm{down}}$\n($v_{\\mathrm{ind}}=4.5$ m/s)",
           color='#c0392b', fontsize=12.0, fontweight='bold', ha='left',
           bbox=dict(boxstyle="round,pad=0.20", fc="#fdfefe", ec="#e74c3c", lw=1.0, alpha=0.94))
-draw_drone(ax_a, 0, 0.02, tilt_deg=0.0, scale=0.95)
-ax_a.text(0.0, 0.48, "Lead UAV $j$", ha='center', va='bottom',
-          fontsize=12.0, fontweight='bold', color='#1a252f',
+ax_a.text(0.0, 0.56, "Lead UAV $j$ (gz_x500)", ha='center', va='bottom',
+          fontsize=11.5, fontweight='bold', color='#1a252f',
           bbox=dict(boxstyle="round,pad=0.20", fc="#fdfefe", ec="#2c3e50", lw=1.1, alpha=0.95), zorder=10)
 
 ax_a.set_xlim(-2.05, 2.05)
@@ -70,6 +73,7 @@ ax_a.set_aspect('equal')
 theta_wake_rad = np.arctan2(v_forward, v_induced)
 theta_wake_deg = np.degrees(theta_wake_rad)
 ax_b.set_title(r"Forward Flight: Wake $\mathbf{E}_j(\mathbf{v}_j)$", pad=8, fontweight='bold')
+add_gazebo_bg(ax_b, _wake_tilt_img, 485, 250)
 
 ax_b.add_patch(Ellipse((0, 0), width=2*r_safe, height=2*kappa_z*r_safe, angle=0,
                        facecolor='none', edgecolor='#95a5a6', linestyle=':', lw=2.0, label='Static (Unaligned)'))
@@ -94,9 +98,9 @@ ax_b.add_patch(arc)
 ax_b.text(-0.35, -0.78, rf"$\theta={theta_wake_deg:.1f}^\circ$", color='#ba4a00', fontweight='bold', fontsize=12.5, ha='center',
           bbox=dict(boxstyle="round,pad=0.20", fc="#fdf2e9", ec="#e67e22", lw=1.0, alpha=0.96))
 
-draw_drone(ax_b, 0, 0.02, tilt_deg=-12.0, scale=0.95)
 ax_b.annotate('', xy=(1.55, 0.02), xytext=(0.45, 0.02), arrowprops=dict(arrowstyle="-|>", color='#2980b9', lw=2.5, mutation_scale=13))
-ax_b.text(1.05, 0.25, r"$\mathbf{v}_j=3.5$ m/s", color='#1f618d', fontweight='bold', fontsize=12.0, ha='center')
+ax_b.text(1.22, 0.34, r"$\mathbf{v}_j=3.5$ m/s", color='#1f618d', fontweight='bold', fontsize=11.5, ha='center',
+          bbox=dict(boxstyle="round,pad=0.16", fc="#fdfefe", ec="#2980b9", lw=0.9, alpha=0.92), zorder=10)
 ax_b.text(-1.38, -0.30, "Wake Axis\n$\\mathbf{n}_{\\mathrm{wake}}$", color='#d35400', fontweight='bold', fontsize=11.5, ha='center',
           bbox=dict(boxstyle="round,pad=0.20", fc="#fdf2e9", ec="#d35400", lw=1.0, alpha=0.95), zorder=10)
 
