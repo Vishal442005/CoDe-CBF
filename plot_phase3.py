@@ -87,6 +87,8 @@ sim2 = MultiUAVSwarmSimulator(cfg2, controller_type="code_cbf", data_loader=load
 res2 = sim2.run_simulation(max_steps=450, wind_offset=100)
 
 ax_t1.set_title(r"4-UAV Circle Swap (Vortex Evasion)", pad=10, fontsize=15.5, fontweight='bold')
+_gz4b = np.asarray(Image.open("/tmp/gazebo_previews/raw_4b_topdown.png").convert("RGB"))
+ax_t1.imshow(_gz4b, extent=[-4.71, 4.71, -4.71, 4.71], aspect="equal", alpha=0.88, zorder=0)
 uav_colors = ['#1f77b4', '#27ae60', '#e67e22', '#8e44ad']
 uav_labels = [r'UAV 1 (E$\to$W)', r'UAV 2 (N$\to$S)', r'UAV 3 (W$\to$E)', r'UAV 4 (S$\to$N)']
 
@@ -123,11 +125,11 @@ x2_min, y2_min = all_pts2.min(axis=0) - 0.85
 x2_max, y2_max = all_pts2.max(axis=0) + 0.85
 ax_t1.set_xlabel("East Coordinate $x$ (m)", fontsize=15.5)
 ax_t1.set_ylabel("North Coordinate $y$ (m)", fontsize=15.5)
-ax_t1.set_xlim(min(-3.8, x2_min), max(3.8, x2_max))
-ax_t1.set_ylim(min(-3.8, y2_min), max(3.8, y2_max))
+ax_t1.set_xlim(-4.7, 4.7)
+ax_t1.set_ylim(-4.7, 4.7)
 ax_t1.set_aspect('equal')
-ax_t1.grid(True, linestyle='--', alpha=0.45)
-ax_t1.legend(loc="lower left", framealpha=0.95, fontsize=10.8)
+ax_t1.grid(False)
+ax_t1.legend(loc="lower left", framealpha=0.94, fontsize=10.5)
 
 # Scenario 3: Vertical Stacked Crossing (Side-view Y-Z)
 cfg3 = ScenarioGenerator.get_scenario(3, seed=15)
@@ -138,6 +140,9 @@ sim3_nom = MultiUAVSwarmSimulator(cfg3, controller_type="nominal_hocbf", data_lo
 res3_n = sim3_nom.run_simulation(max_steps=380, wind_offset=120)
 
 ax_t2.set_title(r"Stacked Flight & Wake Evasion", pad=9, fontweight='bold')
+_gz4c = np.asarray(Image.open("/tmp/gazebo_previews/raw_4c_side.png").convert("RGB"))
+_gz4c_crop = _gz4c[128:577, :, :]
+ax_t2.imshow(_gz4c_crop, extent=[-4.24, 5.14, 0.45, 3.45], aspect="auto", alpha=0.90, zorder=0)
 p1_c = np.array(sim3.agents[1].pos_history)
 p2_c = np.array(sim3.agents[2].pos_history)
 p2_n = np.array(sim3_nom.agents[2].pos_history)
@@ -161,9 +166,7 @@ ax_t2.plot(p1_c[:, 1], p1_c[:, 2], color='#2c3e50', lw=2.5, label=r'UAV 1 Leader
 ax_t2.plot(p2_c[:, 1], p2_c[:, 2], color='#27ae60', lw=2.7, label=f"UAV 2: CoDe-CBF ($d_{{\\min}}={res3_c['min_distance_m']:.2f}$ m)")
 ax_t2.plot(p2_n[:, 1], p2_n[:, 2], color='#e74c3c', lw=2.0, ls='--', label=r'UAV 2: Nominal (Unprotected)')
 
-draw_drone(ax_t2, p1_c[k_wake, 1], p1_c[k_wake, 2], tilt_deg=-6.0, scale=0.80, body_color='#2c3e50', rotor_color='#e74c3c')
 k_u2 = min(len(p2_c) - 1, 95)
-draw_drone(ax_t2, p2_c[k_u2, 1], p2_c[k_u2, 2], tilt_deg=4.0, scale=0.80, body_color='#27ae60', rotor_color='#1e8449')
 
 for p, col in [(p1_c, '#2c3e50'), (p2_c, '#27ae60'), (p2_n, '#e74c3c')]:
     ax_t2.scatter(p[0, 1], p[0, 2], color=col, marker='o', s=85, edgecolor='black', lw=1.3, zorder=6)
@@ -186,9 +189,9 @@ ax_t2.annotate(f"Nominal Wake Drop\n$-4.24\\,\\mathrm{{m/s^2}}$ Shock",
 ax_t2.set_xlabel("Streamwise Direction $y$ (m)")
 ax_t2.set_ylabel("Altitude $z$ (m)")
 ax_t2.set_xlim(-4.2, 5.1)
-ax_t2.set_ylim(0.45, 3.15)
-ax_t2.grid(True, linestyle='--', alpha=0.45)
-ax_t2.legend(loc="upper right", framealpha=0.95, fontsize=10.6)
+ax_t2.set_ylim(0.45, 3.45)
+ax_t2.grid(False)
+ax_t2.legend(loc="upper right", framealpha=0.94, fontsize=9.8)
 
 ax_t1.text(0.5, -0.32, "(b) XY Vortex Evasion.", transform=ax_t1.transAxes, ha='center', va='top', fontsize=16.5, fontweight='bold')
 ax_t2.text(0.5, -0.32, "(c) Stacked Wake Evasion.", transform=ax_t2.transAxes, ha='center', va='top', fontsize=16.5, fontweight='bold')
