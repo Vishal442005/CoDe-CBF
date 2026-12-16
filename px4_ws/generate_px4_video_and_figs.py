@@ -10,6 +10,7 @@ import os
 import subprocess
 import numpy as np
 import pandas as pd
+from PIL import Image
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -47,19 +48,23 @@ def make_trace_figure(d1_c, d2_c, d1_o, d2_o):
     fig = plt.figure(figsize=(16.0, 5.4), dpi=300)
     gs = GridSpec(1, 3, width_ratios=[1.12, 1.08, 1.0], wspace=0.28)
 
-    # Panel (a): XY Trajectories
+    # Panel (a): XY Trajectories over real Gazebo Harmonic (ogre2) top-down arena
     ax_a = fig.add_subplot(gs[0, 0])
+    gz_3a = np.asarray(Image.open("/tmp/gazebo_previews/raw_supp3a_topdown.png").convert("RGB"))
+    ax_a.imshow(gz_3a, extent=[-0.35, 6.00, -0.95, 2.25], aspect="auto", alpha=0.88, zorder=0)
     ax_a.plot(d1_c["px"], d1_c["py"], color="#1f77b4", lw=2.4, label="CoDe-CBF UAV 1")
     ax_a.plot(d2_c["px"], d2_c["py"], color="#27ae60", lw=2.4, label="CoDe-CBF UAV 2")
     ax_a.plot(d1_o["px"], d1_o["py"], color="#c0392b", lw=1.8, ls="--", alpha=0.88, label="Offline UAV 1")
     ax_a.plot(d2_o["px"], d2_o["py"], color="#e67e22", lw=1.8, ls="--", alpha=0.88, label="Offline UAV 2")
     ax_a.scatter([d1_c["px"].iloc[0], d2_c["px"].iloc[0]], [d1_c["py"].iloc[0], d2_c["py"].iloc[0]],
                  c="black", s=55, zorder=5, label="Start")
+    ax_a.set_xlim(-0.35, 6.00)
+    ax_a.set_ylim(-0.95, 2.25)
     ax_a.set_title(r"PX4 SITL XY Paths ($\mathrm{windy.sdf}$, S3 Seed 0)", pad=10, fontweight="bold")
     ax_a.set_xlabel("East $X$ (m)")
     ax_a.set_ylabel("North $Y$ (m)")
-    ax_a.grid(True, ls="--", alpha=0.4)
-    ax_a.legend(loc="best", fontsize=9.0, framealpha=0.92, ncol=2)
+    ax_a.grid(False)
+    ax_a.legend(loc="upper left", fontsize=8.8, framealpha=0.93, ncol=2)
 
     # Panel (b): Inter-UAV Separation d_min(t)
     ax_b = fig.add_subplot(gs[0, 1])
