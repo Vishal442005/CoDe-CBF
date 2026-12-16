@@ -46,13 +46,12 @@ ax_t1 = fig_traj.add_subplot(gs_traj[1, 0])
 ax_t2 = fig_traj.add_subplot(gs_traj[1, 1])
 
 # Top banner: Real Gazebo Harmonic (ogre2) 3D 4-UAV Circle Swap
-_gz4 = np.asarray(Image.open("/tmp/gazebo_previews/raw_swap_4uav.png").convert("RGB"))
+_gz4 = np.asarray(Image.open("/media/jarvis/01DB55B559EC9500/Drones/figures/gazebo_renders/raw_swap_4uav.png").convert("RGB"))
 _gz4_crop = _gz4[40:630, 50:1550, :]
 _h4, _w4, _ = _gz4_crop.shape
 ax_gz.imshow(_gz4_crop, extent=[0, _w4, _h4, 0], aspect="equal")
 ax_gz.set_xlim(0, _w4); ax_gz.set_ylim(_h4, 0)
 ax_gz.axis("off")
-ax_gz.set_title(r"Gazebo Harmonic ($\mathtt{ogre2}$) 3D View: 4-UAV Circle Swap", pad=7, fontsize=16.0, fontweight='bold')
 
 # Central vortex ring + curved trajectory arrows
 ax_gz.add_patch(Ellipse((750, 390), width=230, height=130, facecolor="#ef4444", edgecolor="#b91c1c",
@@ -86,8 +85,7 @@ cfg2 = ScenarioGenerator.get_scenario(2, seed=10)
 sim2 = MultiUAVSwarmSimulator(cfg2, controller_type="code_cbf", data_loader=loader)
 res2 = sim2.run_simulation(max_steps=450, wind_offset=100)
 
-ax_t1.set_title(r"4-UAV Circle Swap (Vortex Evasion)", pad=10, fontsize=15.5, fontweight='bold')
-_gz4b = np.asarray(Image.open("/tmp/gazebo_previews/raw_4b_topdown.png").convert("RGB"))
+_gz4b = np.asarray(Image.open("/media/jarvis/01DB55B559EC9500/Drones/figures/gazebo_renders/raw_4b_topdown.png").convert("RGB"))
 ax_t1.imshow(_gz4b, extent=[-4.71, 4.71, -4.71, 4.71], aspect="equal", alpha=0.88, zorder=0)
 uav_colors = ['#1f77b4', '#27ae60', '#e67e22', '#8e44ad']
 uav_labels = [r'UAV 1 (E$\to$W)', r'UAV 2 (N$\to$S)', r'UAV 3 (W$\to$E)', r'UAV 4 (S$\to$N)']
@@ -139,8 +137,7 @@ res3_c = sim3.run_simulation(max_steps=380, wind_offset=120)
 sim3_nom = MultiUAVSwarmSimulator(cfg3, controller_type="nominal_hocbf", data_loader=loader)
 res3_n = sim3_nom.run_simulation(max_steps=380, wind_offset=120)
 
-ax_t2.set_title(r"Stacked Flight & Wake Evasion", pad=9, fontweight='bold')
-_gz4c = np.asarray(Image.open("/tmp/gazebo_previews/raw_4c_side.png").convert("RGB"))
+_gz4c = np.asarray(Image.open("/media/jarvis/01DB55B559EC9500/Drones/figures/gazebo_renders/raw_4c_side.png").convert("RGB"))
 _gz4c_crop = _gz4c[128:577, :, :]
 ax_t2.imshow(_gz4c_crop, extent=[-4.24, 5.14, 0.45, 3.45], aspect="auto", alpha=0.90, zorder=0)
 p1_c = np.array(sim3.agents[1].pos_history)
@@ -224,7 +221,6 @@ hatches = ['', '//', '..', '\\\\', 'xx']
 coll_pcts = [df[df["controller"] == c]["collision_occurred"].mean() * 100.0 for c in controllers]
 bars1 = ax_b1.bar(labels, coll_pcts, color=colors, alpha=0.88, edgecolor='#1a252f', lw=1.2, hatch=hatches)
 ax_b1.set_ylabel("Runs with Breach (%)")
-ax_b1.set_title(r"Breach Frequency ($d_{\min} < r_{\mathrm{safe}}$)", pad=8, fontweight='bold', fontsize=16.0)
 ax_b1.grid(True, linestyle='--', alpha=0.45)
 ax_b1.set_ylim(0, max(coll_pcts) * 1.24)
 for bar in bars1:
@@ -243,7 +239,6 @@ ax_b1.annotate("9x Safer than\nOffline Conf.",
 eff_means = [df[df["controller"] == c]["control_effort"].mean() for c in controllers]
 bars2 = ax_b2.bar(labels, eff_means, color=colors, alpha=0.88, edgecolor='#1a252f', lw=1.2, hatch=hatches)
 ax_b2.set_ylabel(r"Control Effort $\mathbb{E}[\|\mathbf{u}_i\|^2]$")
-ax_b2.set_title(r"Control Effort (Tier-A 1,000)", pad=8, fontweight='bold', fontsize=16.0)
 ax_b2.grid(True, linestyle='--', alpha=0.45)
 ax_b2.set_ylim(0, max(eff_means) * 1.48)
 for bar in bars2:
@@ -273,7 +268,6 @@ ax_b3.axhline(0.8, color='#c0392b', linestyle='--', linewidth=2.0, label=r"Safe 
 ax_b3.fill_between([0.4, 5.6], 0.0, 0.8, color='#e74c3c', alpha=0.12)
 ax_b3.set_xlabel("Operational Stress Scenario")
 ax_b3.set_ylabel(r"Min Separation $d_{\min}$ (m)")
-ax_b3.set_title(r"Pairwise Separation by Scenario", pad=8, fontweight='bold')
 ax_b3.set_xticks(sc_indices)
 ax_b3.set_xticklabels(sc_labels)
 ax_b3.set_xlim(0.4, 5.6)
@@ -287,7 +281,6 @@ solve_stds = [df[df["controller"] == c]["solve_time_ms"].std() for c in controll
 bars4 = ax_b4.bar(labels, solve_means, yerr=solve_stds, color=colors, alpha=0.88, edgecolor='#1a252f',
                   lw=1.2, hatch=hatches, capsize=4)
 ax_b4.set_ylabel("Solve Latency (ms)")
-ax_b4.set_title(r"QP Compute Latency (< 0.25 ms)", pad=8, fontweight='bold', fontsize=16.0)
 ax_b4.grid(True, linestyle='--', alpha=0.45)
 ax_b4.set_ylim(0, max(solve_means) * 2.15)
 

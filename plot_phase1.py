@@ -65,7 +65,6 @@ ax_a.annotate(f'Peak Gust: {v_peak:.2f} m/s\n($I_u = 22.8\%$)',
 ax_a.axhline(0, color='gray', lw=0.9, ls=':')
 ax_a.set_xlabel("Flight Time (s)")
 ax_a.set_ylabel("Wind Velocity (m/s)")
-ax_a.set_title(r"3D Sonic Anemometer Wind (NREL)", pad=9, fontweight='bold')
 ax_a.set_ylim(-6.8, 16.5)
 ax_a.set_xlim(0, 10.0)
 ax_a.grid(True, linestyle='--', alpha=0.45)
@@ -97,7 +96,6 @@ ax_b.text(0.03, 0.95,
 
 ax_b.set_xlabel("Horizontal Wind Speed (m/s)")
 ax_b.set_ylabel("Probability Density")
-ax_b.set_title(r"Non-Gaussian Wind Distribution", pad=9, fontweight='bold')
 ax_b.set_xlim(0.5, 8.5)
 ax_b.set_ylim(0, 0.48)
 ax_b.grid(True, linestyle='--', alpha=0.45)
@@ -155,7 +153,6 @@ ax_c.annotate("Shock: $-4.24\\,\\mathrm{m/s^2}$\n(@ $r_{\\mathrm{safe}}=0.8$ m)"
 
 ax_c.set_xlabel("Lateral Offset $r$ (m)")
 ax_c.set_ylabel(r"Vertical Gap $\Delta z$ (m)")
-ax_c.set_title(r"Downwash Deficit Field", pad=9, fontweight='bold')
 ax_c.set_xlim(-0.08, 1.85)
 ax_c.set_ylim(0.4, 3.72)
 ax_c.grid(True, linestyle='--', alpha=0.35)
@@ -205,7 +202,6 @@ ax_d.text(0.03, 0.96,
 
 ax_d.set_xlabel("Packet Sequence $k$")
 ax_d.set_ylabel("Age-of-Information (ms)")
-ax_d.set_title(r"ROS 2 DDS Packet Staleness", pad=9, fontweight='bold')
 ax_d.set_xlim(-8, 255)
 ax_d.set_ylim(0, 178)
 ax_d.grid(True, linestyle='--', alpha=0.45)

@@ -34,7 +34,6 @@ ax_d = fig.add_subplot(gs[1, 1])
 # =============================================================================
 # Panel (a): OOD Collision Frequency (%) Across Non-Stationary Shifts (900 runs)
 # =============================================================================
-ax_a.set_title(r"OOD Breach Frequency", pad=8, fontweight='bold')
 ood_order = ["wind_shift_3x", "rf_jamming_aoi", "thrust_loss_20pct", "combined_ood"]
 ood_labels = ["3x\nWind", "260ms\nJam", "22%\nThrust", "Comb.\nOOD"]
 ctrls = ["code_cbf", "offline_conformal", "offline_conformal_wc", "racbf", "nominal_hocbf"]
@@ -65,7 +64,6 @@ ax_a.annotate("0.0% Breaches\nin Wind & Jam",
 # =============================================================================
 # Panel (b): Aggregate OOD Safety-vs-Control Effort Pareto Frontier
 # =============================================================================
-ax_b.set_title(r"OOD Pareto Front", pad=8, fontweight='bold')
 agg_b = df_b.groupby("controller")[["collision_pct", "control_effort", "completion_time_s", "enc_esv_pct"]].mean()
 markers = {'code_cbf': 's', 'offline_conformal': 'o', 'offline_conformal_wc': 'D', 'racbf': 'v', 'nominal_hocbf': '^'}
 lbl_map = {'code_cbf': 'CoDe-CBF (Prop.)', 'offline_conformal': 'Offline Conf.', 'offline_conformal_wc': 'Offline-WC',
@@ -105,7 +103,6 @@ ax_b.grid(True, linestyle='--', alpha=0.45)
 # =============================================================================
 # Panel (c): Encounter ESV Under Combined & Jamming Stress (%)
 # =============================================================================
-ax_c.set_title(r"Encounter ESV (%)", pad=8, fontweight='bold')
 for i, (ctl, cname, col, ht) in enumerate(zip(ctrls, c_names, colors, hatches)):
     vals = [float(df_b[(df_b["ood_mode"] == om) & (df_b["controller"] == ctl)]["enc_esv_pct"].iloc[0]) for om in ood_order]
     ax_c.bar(x + (i - 2.0) * w, vals, width=w, color=col, alpha=0.88, edgecolor='#1a252f', lw=0.9, hatch=ht, label=cname)
@@ -121,7 +118,6 @@ ax_c.legend(loc="upper left", framealpha=0.95, fontsize=10.0, ncol=2, columnspac
 # =============================================================================
 # Panel (d): 13-State 6-DoF SE(3) Rigid-Body Cascade Validation (160 runs)
 # =============================================================================
-ax_d.set_title(r"6-DoF $\mathrm{SE}(3)$ Crash Rate (%)", pad=8, fontweight='bold')
 regimes_6 = ["nominal_id", "wind_shift_3x", "rf_jamming_aoi", "thrust_loss_20pct"]
 reg_labels_6 = ["Nom.\nID", "3x\nWind", "260ms\nJam", "22%\nThrust"]
 x6 = np.arange(len(regimes_6))

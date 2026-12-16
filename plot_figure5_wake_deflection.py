@@ -31,8 +31,8 @@ kappa_z = 2.0
 v_induced = 4.5
 v_forward = 3.5
 
-_wake_hover_img = np.asarray(Image.open("/tmp/gazebo_previews/raw_wake_hover.png").convert("RGB"))
-_wake_tilt_img = np.asarray(Image.open("/tmp/gazebo_previews/raw_wake_tilt.png").convert("RGB"))
+_wake_hover_img = np.asarray(Image.open("/media/jarvis/01DB55B559EC9500/Drones/figures/gazebo_renders/raw_wake_hover.png").convert("RGB"))
+_wake_tilt_img = np.asarray(Image.open("/media/jarvis/01DB55B559EC9500/Drones/figures/gazebo_renders/raw_wake_tilt.png").convert("RGB"))
 
 def add_gazebo_bg(ax, img_arr, cx, cy):
     # Crop 720x685 window so (cx, cy) maps to (0, 0.02) in [-2.05, 2.05] x [-2.05, 1.85]
@@ -44,7 +44,6 @@ def add_gazebo_bg(ax, img_arr, cx, cy):
     ax.imshow(crop, extent=[-2.05, 2.05, -2.05, 1.85], aspect="equal", alpha=0.92, zorder=0)
 
 # Panel (a): Hover Condition
-ax_a.set_title(r"Hover: Static Wake ($\mathbf{v}_j = \mathbf{0}$)", pad=8, fontweight='bold')
 add_gazebo_bg(ax_a, _wake_hover_img, 450, 265)
 ax_a.add_patch(Circle((0, 0), r_safe, fill=False, edgecolor='#475569', linestyle='--', lw=2.0, label=r'Isotropic ($r_{\mathrm{safe}}=0.8$ m)'))
 ax_a.add_patch(Ellipse((0, 0), width=2*r_safe, height=2*kappa_z*r_safe, angle=0,
@@ -72,7 +71,6 @@ ax_a.set_aspect('equal')
 # Panel (b): Dynamic Tilt-Aware Wake Deflection
 theta_wake_rad = np.arctan2(v_forward, v_induced)
 theta_wake_deg = np.degrees(theta_wake_rad)
-ax_b.set_title(r"Forward Flight: Wake $\mathbf{E}_j(\mathbf{v}_j)$", pad=8, fontweight='bold')
 add_gazebo_bg(ax_b, _wake_tilt_img, 485, 250)
 
 ax_b.add_patch(Ellipse((0, 0), width=2*r_safe, height=2*kappa_z*r_safe, angle=0,
@@ -113,7 +111,6 @@ ax_b.legend(loc='upper right', framealpha=0.95, fontsize=11.3)
 ax_b.set_aspect('equal')
 
 # Panel (c): Wake Deflection Angle vs Flight Speed
-ax_c.set_title(r"Wake Deflection $\theta_{\mathrm{wake}}$ vs Speed", pad=8, fontweight='bold')
 speeds = np.linspace(0, 8.0, 150)
 theta_deg_curves = np.degrees(np.arctan2(speeds, v_induced))
 theta_deg_clipped = np.minimum(theta_deg_curves, 45.0)
@@ -140,7 +137,6 @@ ax_c.grid(True, linestyle='--', alpha=0.45)
 ax_c.legend(loc='lower right', framealpha=0.95, fontsize=9.6)
 
 # Panel (d): Barrier Margin h_ij along Trailing Path
-ax_d.set_title(r"Barrier $h_{ij}$ ($\Delta z = -1.2$ m)", pad=8, fontweight='bold')
 x_eval = np.linspace(-2.5, 2.0, 250)
 z_eval = -1.2
 h_iso = (x_eval**2 + z_eval**2) - r_safe**2

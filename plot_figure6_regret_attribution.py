@@ -55,7 +55,6 @@ ax_b = fig.add_subplot(gs[0, 1])
 ax_c = fig.add_subplot(gs[0, 2])
 
 # Panel (a): Finite-Horizon Regret Convergence
-ax_a.set_title(r"Finite-Horizon Regret $\mathcal{R}_t$ (Theorem 1)", pad=10, fontweight='bold')
 regret_95 = np.array(tracker_95.regret_history)[1:]
 steps_arr = np.arange(1, T_steps + 1)
 avg_regret = regret_95 / steps_arr
@@ -82,7 +81,6 @@ ax_a.grid(True, linestyle='--', alpha=0.45)
 ax_a.legend(loc='upper right', framealpha=0.95, fontsize=11.5)
 
 # Panel (b): Dual-Rate Attribution & Margin Decomposition
-ax_b.set_title(r"Dual-Rate Margin: $\hat{q}_t = q_{\mathrm{phys}} + q_{\mathrm{net}}$", pad=10, fontweight='bold')
 q_phys = np.array(tracker_95.attribution_phys_history)
 q_net = np.array(tracker_95.attribution_net_history)
 q_eff = np.array(tracker_95.effective_margin_history)
@@ -113,7 +111,6 @@ ax_b.grid(True, linestyle='--', alpha=0.45)
 ax_b.legend(loc='upper left', framealpha=0.95, fontsize=10.0)
 
 # Panel (c): Coverage Calibration Across Targets
-ax_c.set_title(r"Empirical Coverage", pad=10, fontweight='bold')
 target_alphas = np.array([0.01, 0.05, 0.10])
 target_coverages = 1.0 - target_alphas
 empirical_coverages = np.array([

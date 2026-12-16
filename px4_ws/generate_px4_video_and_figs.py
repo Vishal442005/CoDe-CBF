@@ -50,7 +50,7 @@ def make_trace_figure(d1_c, d2_c, d1_o, d2_o):
 
     # Panel (a): XY Trajectories over real Gazebo Harmonic (ogre2) top-down arena
     ax_a = fig.add_subplot(gs[0, 0])
-    gz_3a = np.asarray(Image.open("/tmp/gazebo_previews/raw_supp3a_topdown.png").convert("RGB"))
+    gz_3a = np.asarray(Image.open("/media/jarvis/01DB55B559EC9500/Drones/figures/gazebo_renders/raw_supp3a_topdown.png").convert("RGB"))
     ax_a.imshow(gz_3a, extent=[-0.35, 6.00, -0.95, 2.25], aspect="auto", alpha=0.88, zorder=0)
     ax_a.plot(d1_c["px"], d1_c["py"], color="#1f77b4", lw=2.4, label="CoDe-CBF UAV 1")
     ax_a.plot(d2_c["px"], d2_c["py"], color="#27ae60", lw=2.4, label="CoDe-CBF UAV 2")
@@ -60,7 +60,6 @@ def make_trace_figure(d1_c, d2_c, d1_o, d2_o):
                  c="black", s=55, zorder=5, label="Start")
     ax_a.set_xlim(-0.35, 6.00)
     ax_a.set_ylim(-0.95, 2.25)
-    ax_a.set_title(r"PX4 SITL XY Paths ($\mathrm{windy.sdf}$, S3 Seed 0)", pad=10, fontweight="bold")
     ax_a.set_xlabel("East $X$ (m)")
     ax_a.set_ylabel("North $Y$ (m)")
     ax_a.grid(False)
@@ -77,7 +76,6 @@ def make_trace_figure(d1_c, d2_c, d1_o, d2_o):
               label=f"CoDe-CBF (min={d1_c['d_min'].min():.2f} m)")
     ax_b.plot(t_o, d1_o["d_min"], color="#c0392b", lw=2.2, ls="-.",
               label=f"Offline (min={d1_o['d_min'].min():.2f} m)")
-    ax_b.set_title(r"Center-to-Center Separation $d_{\min}(t)$", pad=10, fontweight="bold")
     ax_b.set_xlabel("Mission Time (s)")
     ax_b.set_ylabel(r"Separation $d_{\min}$ (m)")
     ax_b.set_ylim(0.0, 5.8)
@@ -91,7 +89,6 @@ def make_trace_figure(d1_c, d2_c, d1_o, d2_o):
     ax_c.axvspan(0.3, 5.0, color="#f1c40f", alpha=0.22)
     ax_c.plot(t_c, q_c, color="#2980b9", lw=2.5, label=r"CoDe-CBF $\hat{q}_t$ (Online ACI)")
     ax_c.plot(t_o, q_o, color="#c0392b", lw=2.2, ls="--", label=r"Offline Static $q=1.024$")
-    ax_c.set_title(r"Adaptive Margin $\hat{q}_t$ & QP Latency", pad=10, fontweight="bold")
     ax_c.set_xlabel("Mission Time (s)")
     ax_c.set_ylabel(r"Safety Margin $\hat{q}_t$ ($\mathrm{m/s^2}$)")
     ax_c.grid(True, ls="--", alpha=0.4)
@@ -145,7 +142,6 @@ def make_multiseed_figure(agg_df):
     ax_a.set_xticks(x); ax_a.set_xticklabels(sc_labels, fontsize=10.5)
     ax_a.set_ylabel("Safe Breach (<0.50 m, %)")
     ax_a.set_ylim(0, 114)
-    ax_a.set_title("Safe Breach Rate (<0.50 m, N=20)", pad=10, fontweight="bold")
     ax_a.grid(True, ls="--", alpha=0.4)
     ax_a.legend(loc="upper left", fontsize=8.4, framealpha=0.92, ncol=2)
 
@@ -160,7 +156,6 @@ def make_multiseed_figure(agg_df):
     ax_b.set_xticks(x); ax_b.set_xticklabels(sc_labels, fontsize=10.5)
     ax_b.set_ylabel(r"Median Min Separation $d_{\min}$ (m)")
     ax_b.set_ylim(0, 1.45)
-    ax_b.set_title(r"Min Separation (Median $\pm$ IQR/2)", pad=10, fontweight="bold")
     ax_b.grid(True, ls="--", alpha=0.4)
     ax_b.legend(loc="upper right", fontsize=8.4, framealpha=0.92, ncol=2)
 
@@ -175,7 +170,6 @@ def make_multiseed_figure(agg_df):
     ax_c.set_xticks(x); ax_c.set_xticklabels(sc_labels, fontsize=10.5)
     ax_c.set_ylabel("Safe-Goal Completion (%)")
     ax_c.set_ylim(0, 118)
-    ax_c.set_title("Safe-Goal Success Rate (%)", pad=10, fontweight="bold")
     ax_c.grid(True, ls="--", alpha=0.4)
     ax_c.legend(loc="lower left", fontsize=8.4, framealpha=0.92, ncol=2)
 

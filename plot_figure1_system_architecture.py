@@ -18,7 +18,7 @@ from matplotlib.gridspec import GridSpec
 
 REPO = "/media/jarvis/01DB55B559EC9500/Drones"
 DRONE_PNG = os.path.join(REPO, "figures/archive/x500_studio.png")
-GAZEBO_ENC_PNG = "/tmp/gazebo_previews/raw_encounter.png"
+GAZEBO_ENC_PNG = "/media/jarvis/01DB55B559EC9500/Drones/figures/gazebo_renders/raw_encounter.png"
 OUT_1 = os.path.join(REPO, "figures/figure1_system_architecture_and_pipeline.pdf")
 OUT_2 = os.path.join(REPO, "manuscript/figures/figure1_system_architecture_and_pipeline.pdf")
 
@@ -129,7 +129,6 @@ def main():
               fontsize=8.2, color="#1f2937",
               bbox=dict(boxstyle="round,pad=0.18", fc="#ffffff", ec="#9ca3af", lw=0.7, alpha=0.85), zorder=7)
 
-    ax_a.set_title("Cyber-Physical Multi-UAV Encounter", pad=8, fontweight="bold")
     ax_a.text(0.5, -0.09, "(a) Physical Wake, Wind & Stale DDS.", transform=ax_a.transAxes,
               ha="center", va="top", fontsize=12.8, fontweight="bold")
 
@@ -176,7 +175,6 @@ def main():
     ax_b.annotate("", xy=(0.50, 0.36), xytext=(0.50, 0.41),
                   arrowprops=dict(arrowstyle="-|>", lw=2.0, color="#1e293b"))
 
-    ax_b.set_title("Online AoI-Coupled ACI Engine", pad=8, fontweight="bold")
     ax_b.text(0.5, -0.09, "(b) Dual-Rate Uncertainty Attribution.", transform=ax_b.transAxes,
               ha="center", va="top", fontsize=12.8, fontweight="bold")
 
@@ -216,7 +214,6 @@ def main():
     ax_c.annotate("", xy=(0.50, 0.34), xytext=(0.50, 0.40),
                   arrowprops=dict(arrowstyle="-|>", lw=2.0, color="#1e293b"))
 
-    ax_c.set_title("Decentralized Safe Actuation", pad=8, fontweight="bold")
     ax_c.text(0.5, -0.09, "(c) Convex QP & 250 Hz Flight Stack.", transform=ax_c.transAxes,
               ha="center", va="top", fontsize=12.8, fontweight="bold")
 
@@ -225,7 +222,7 @@ def main():
     fig.text(0.376, 0.52, r"$\Longrightarrow$", ha="center", va="center", fontsize=22, fontweight="bold", color="#334155")
     fig.text(0.663, 0.52, r"$\Longrightarrow$", ha="center", va="center", fontsize=22, fontweight="bold", color="#334155")
 
-    fig.subplots_adjust(top=0.90, bottom=0.14, left=0.015, right=0.985, wspace=0.14)
+    fig.subplots_adjust(top=0.97, bottom=0.14, left=0.015, right=0.985, wspace=0.14)
     for p in (OUT_1, OUT_2):
         fig.savefig(p, dpi=300)
     plt.close(fig)
